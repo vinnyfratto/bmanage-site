@@ -268,6 +268,15 @@ button.btn-ghost, .btn-ghost { background: #fff; color: var(--ink); border: 1.5p
 .prose ul { padding-left: 22px; margin-bottom: 12px; }
 .prose a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .prose b { color: var(--ink); font-weight: 600; }
+.prose h3 { font-size: 18px; margin: 26px 0 8px; }
+.prose ol { padding-left: 22px; margin-bottom: 12px; }
+.prose .meta { color: var(--muted); font-size: 14px; }
+.ptable-wrap { max-width: 1000px; margin: 10px auto 30px; box-shadow: 0 12px 36px rgba(12,25,48,0.08); }
+.ptable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; min-width: 760px; }
+.ptable th, .ptable td { padding: 12px 16px; border-bottom: 1px solid #edf0f5; text-align: left; vertical-align: top; color: #4b5563; }
+.ptable thead th { background: #f6f8fb; color: var(--ink); font-weight: 700; }
+.ptable tbody th { color: var(--ink); font-weight: 600; width: 17%; }
+.ptable tbody tr:last-child th, .ptable tbody tr:last-child td { border-bottom: 0; }
 
 /* account pages: a white card over the band */
 .acct { position: relative; z-index: 3; max-width: 560px; margin: -150px auto 0; padding: 0 20px 100px; }
