@@ -9,6 +9,41 @@ export const supabase = createClient(cfg.url, cfg.key, {
 });
 const SITE = window.location.origin;
 
+// ---------- downloads ----------
+// The installers live on the public GitHub repo vinnyfratto/ai-project-hub-downloads (Releases; Vinny, Nov 29), put
+// there by the app's `npm run publish-downloads`. These "latest" links always point at the newest release.
+const DL_REPO = 'vinnyfratto/ai-project-hub-downloads';
+const DL = {
+  win: { name: 'Windows', file: 'AI-Project-Hub-Setup.exe', note: '<b>First time?</b> Windows may say it protected your PC (the installer isn\'t signed yet): click <b>More info</b>, then <b>Run anyway</b>. It installs for you only and opens by itself.' },
+  mac: { name: 'Mac', file: 'AI-Project-Hub.dmg', note: '<b>First time?</b> Open the download, drag AI Project Hub to Applications, and open it. If macOS says it can\'t check the app, go to System Settings, Privacy &amp; Security, and click <b>Open Anyway</b>. One app for Apple silicon and Intel Macs.' },
+};
+const dlUrl = (k) => `https://github.com/${DL_REPO}/releases/latest/download/${DL[k].file}`;
+/** this computer: 'mac', 'win', or '' (a phone, a tablet, Linux) */
+function thisOs() {
+  const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + navigator.userAgent;
+  if (/iPhone|iPad|iPod|Android/i.test(p)) return '';
+  if (/Mac/i.test(p)) return 'mac';
+  if (/Win/i.test(p)) return 'win';
+  return '';
+}
+function drawDownload() {
+  const main = document.getElementById('dl-main'); if (!main) return;
+  const os = thisOs(), first = os || 'win', other = first === 'win' ? 'mac' : 'win';
+  main.href = dlUrl(first);
+  main.textContent = `Download for ${DL[first].name}`;
+  document.getElementById('dl-other').innerHTML = os
+    ? `On a ${DL[other].name === 'Mac' ? 'Mac' : 'Windows PC'}? <a href="${dlUrl(other)}">Download for ${DL[other].name}</a>`
+    : `AI Project Hub runs on Windows and Mac computers. <a href="${dlUrl('mac')}">Download for Mac</a>`;
+  document.getElementById('dl-note').innerHTML = DL[first].note + ' Then sign in with this account.';
+  // the version and size, when GitHub says (a link works without it)
+  fetch(`https://api.github.com/repos/${DL_REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
+    if (!rel) return;
+    const a = (rel.assets || []).find((x) => x.name === DL[first].file);
+    const v = String(rel.tag_name || '').replace(/^v/, '');
+    setText('dl-meta', [v && `Version ${v}`, a && `${Math.round(a.size / 1e6)} MB`, rel.published_at && `released ${fmtDate(rel.published_at)}`].filter(Boolean).join(' · '));
+  }).catch(() => {});
+}
+
 // ---------- helpers ----------
 function show(el, type, msg) { if (!el) return; el.className = 'alert show alert-' + type; el.textContent = msg; }
 function hide(el) { if (el) el.className = 'alert'; }
@@ -227,6 +262,7 @@ async function initAccount() {
   setText('acct-provider', prov === 'github' ? 'GitHub' : prov === 'google' ? 'Google' : 'Email and password');
   setText('acct-since', fmtDate((acct && acct.created_at) || user.created_at));
   drawPlan(ent, acct, error);
+  drawDownload();
   const q = new URLSearchParams(location.search);
   const buyBtn = document.getElementById('bm-buy');
   buyBtn?.addEventListener('click', () => goBilling('billing-checkout', buyBtn, 'Opening checkout...'));
@@ -257,8 +293,10 @@ async function initAccount() {
 // Back from Stripe: the page shows at once, and the plan arrives when Stripe tells the server (usually a few
 // seconds). A spinner says so while it looks again, every 2 seconds for up to a minute.
 function showPaid() {
-  show(document.getElementById('bm-bill-alert'), 'success', "Thanks! You're on Pro. Every tool is yours on your main PC and a remote one.");
+  show(document.getElementById('bm-bill-alert'), 'success', "Thanks! You're on Pro. Every tool is yours on your main PC and a remote one. Download AI Project Hub below, then sign in with this account.");
   document.getElementById('acct-billing').style.display = '';
+  const dl = document.getElementById('acct-dl');
+  if (dl) { dl.classList.add('just-paid'); setTimeout(() => dl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 600); }
 }
 async function confirmPaid(readAcct) {
   const box = document.getElementById('acct-billing');

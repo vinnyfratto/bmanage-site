@@ -326,6 +326,13 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .acct-billing .btn + .btn { margin-top: 10px; }
 .acct-note { background: #f6f8fb; border: 1px solid #e5e9f0; border-radius: 6px; padding: 16px 18px; color: #4b5563; font-size: 14.5px; margin-bottom: 22px; }
 .acct-note b { color: var(--ink); }
+/* the account page's Download section (installers on GitHub Releases, the right one for this computer first) */
+.acct-dl { margin-bottom: 26px; }
+.acct-dl .btn { display: inline-flex; align-items: center; gap: 8px; }
+.acct .acct-sub.dl-meta { margin: 8px 0 4px; font-size: 13.5px; }
+.dl-other { font-size: 14px; margin: 0 0 14px; color: var(--muted); }
+.acct-dl .acct-note { margin-bottom: 0; }
+.acct-dl.just-paid { outline: 2px solid #1e3a8a; outline-offset: 10px; border-radius: 6px; }
 @keyframes bm-spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; width: 20px; height: 20px; flex: none; border: 2.5px solid #e5e9f0; border-top-color: var(--blue); border-radius: 50%; animation: bm-spin .8s linear infinite; }
 #bm-gate { display: flex; align-items: center; gap: 12px; }
