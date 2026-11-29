@@ -11,13 +11,14 @@ const SITE = window.location.origin;
 
 // ---------- downloads ----------
 // The installers live on the public GitHub repo vinnyfratto/ai-project-hub-downloads (Releases; Vinny, Nov 29), put
-// there by the app's `npm run publish-downloads`. These "latest" links always point at the newest release.
+// there by the app's `npm run publish-downloads`, with the version in each name (AI-Project-Hub-Setup-1.0.2.exe,
+// AI-Project-Hub-1.0.2.dmg). The buttons start on the newest release's page and point at its files once GitHub answers.
 const DL_REPO = 'vinnyfratto/ai-project-hub-downloads';
 const DL = {
-  win: { name: 'Windows', file: 'AI-Project-Hub-Setup.exe', note: '<b>First time?</b> Windows may say it protected your PC (the installer isn\'t signed yet): click <b>More info</b>, then <b>Run anyway</b>. It installs for you only and opens by itself.' },
-  mac: { name: 'Mac', file: 'AI-Project-Hub.dmg', note: '<b>First time?</b> Open the download, drag AI Project Hub to Applications, and open it. It\'s signed and checked by Apple, so it opens with no warning. One app for Apple silicon and Intel Macs.' },
+  win: { name: 'Windows', match: /^AI-Project-Hub-Setup(-[\d.]+)?\.exe$/, note: '<b>First time?</b> Windows may say it protected your PC (the installer isn\'t signed yet): click <b>More info</b>, then <b>Run anyway</b>. It installs for you only and opens by itself.' },
+  mac: { name: 'Mac', match: /^AI-Project-Hub(-[\d.]+)?\.dmg$/, note: '<b>First time?</b> Open the download, drag AI Project Hub to Applications, and open it. It\'s signed and checked by Apple, so it opens with no warning. One app for Apple silicon and Intel Macs.' },
 };
-const dlUrl = (k) => `https://github.com/${DL_REPO}/releases/latest/download/${DL[k].file}`;
+const DL_PAGE = `https://github.com/${DL_REPO}/releases/latest`;
 /** this computer: 'mac', 'win', or '' (a phone, a tablet, Linux) */
 function thisOs() {
   const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + navigator.userAgent;
@@ -28,17 +29,19 @@ function thisOs() {
 }
 function drawDownload() {
   const win = document.getElementById('dl-win'), mac = document.getElementById('dl-mac'); if (!win || !mac) return;
-  win.href = dlUrl('win'); mac.href = dlUrl('mac');
+  win.href = DL_PAGE; mac.href = DL_PAGE;
   const os = thisOs(), first = os || 'win';
   // both buttons look the same (Vinny, Nov 29: both dark); this computer's comes first
   if (first === 'mac') document.getElementById('dl-buttons').prepend(mac);
   document.getElementById('dl-note').innerHTML = os
     ? DL[first].note + ' Then sign in with this account.'
     : `${DL.win.note}<br />${DL.mac.note}<br />Then sign in with this account.`;
-  // the version and size, when GitHub says (the links work without it)
+  // the newest files, with the version and size, when GitHub says (until then, and if it doesn't, the release page)
   fetch(`https://api.github.com/repos/${DL_REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
     if (!rel) return;
-    const a = (rel.assets || []).find((x) => x.name === DL[first].file);
+    const file = (k) => (rel.assets || []).find((x) => DL[k].match.test(x.name));
+    for (const [k, el] of [['win', win], ['mac', mac]]) { const f = file(k); if (f) el.href = f.browser_download_url; }
+    const a = file(first);
     const v = String(rel.tag_name || '').replace(/^v/, '');
     setText('dl-meta', [v && `Version ${v}`, a && `${DL[first].name} ${Math.round(a.size / 1e6)} MB`, rel.published_at && `released ${fmtDate(rel.published_at)}`].filter(Boolean).join(' · '));
   }).catch(() => {});
