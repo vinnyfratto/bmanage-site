@@ -48,7 +48,15 @@
 </section>
   <main class="acct">
   <div class="acct-card" data-bm-page="account">
+    <ol class="steps" id="bm-steps" hidden></ol>
     <p id="bm-gate" class="acct-sub">Loading your account...</p>
+    <div class="handoff" id="bm-handoff" hidden>
+      <span class="spin" aria-hidden="true"></span>
+      <h2 id="ho-title">Taking you to secure checkout</h2>
+      <p id="ho-text">Stripe handles your card; we never see it. You come right back here when you're done.</p>
+      <div id="ho-alert" class="alert" role="status" aria-live="polite"></div>
+      <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
+    </div>
     <div id="bm-account" style="display:none">
       <span class="kicker">Your account</span>
       <h1 id="acct-name"></h1>

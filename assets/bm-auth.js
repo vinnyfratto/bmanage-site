@@ -63,8 +63,26 @@ function friendly(error) {
 }
 // a same-site place to go after signing in (?next=/path), never another site
 function nextTarget(fallback) {
-  try { const n = new URLSearchParams(location.search).get('next'); if (n && n[0] === '/' && n[1] !== '/') return n; } catch (_e) { /* ignore */ }
+  try {
+    const q = new URLSearchParams(location.search), n = q.get('next');
+    if (n && n[0] === '/' && n[1] !== '/') return n;
+    if (q.get('plan') === 'pro') return '/account/?buy=pro';
+  } catch (_e) { /* ignore */ }
   return fallback;
+}
+/** came here to buy Pro (from a Get Pro button, or sent on to log in or sign up on the way) */
+const buying = () => /buy=pro/.test(nextTarget('')) || new URLSearchParams(location.search).get('buy') === 'pro';
+/** 1 Account, 2 Payment, 3 Download; `at` is the current step (4 = all done) */
+function drawSteps(at) {
+  const el = document.getElementById('bm-steps'); if (!el) return;
+  const names = ['Account', 'Payment', 'Download'];
+  el.innerHTML = names.map((n, i) => `<li class="${i + 1 < at ? 'done' : i + 1 === at ? 'on' : ''}"><b>${i + 1 < at ? '&#10003;' : i + 1}</b>${n}</li>`).join('');
+  el.hidden = false;
+}
+/** links marked data-keep-query carry this page's ?plan / ?next on, so switching between log in and sign up keeps the purchase */
+function keepQuery() {
+  if (!location.search) return;
+  document.querySelectorAll('a[data-keep-query]').forEach((a) => { a.href = a.getAttribute('href').split('?')[0] + location.search; });
 }
 const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c7 0 10.5 7 10.5 7a13.2 13.2 0 0 1-3.1 3.9M6.6 6.6C3.7 8.4 1.5 12 1.5 12s3.5 7 10.5 7a10.4 10.4 0 0 0 4.2-.9"/><path d="M9.5 9.9a3.2 3.2 0 0 0 4.6 4.5"/></svg>';
@@ -104,28 +122,53 @@ function initSignup() {
   const form = document.getElementById('bm-signup-form'); if (!form) return;
   const alertEl = document.getElementById('bm-alert');
   const btn = form.querySelector('button[type="submit"]');
-  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = '/account/'; });
+  const next = nextTarget('/account/');
+  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = next; });
+  if (buying()) {
+    drawSteps(1);
+    setText('su-kicker', 'Get Pro');
+    setText('su-sub', 'Create your account, then pay securely with Stripe. One account works in the app and on this website.');
+  }
+  const start = document.getElementById('su-start'), inbox = document.getElementById('su-inbox'), login = document.getElementById('su-login');
+  let sentTo = '';
+  const showInbox = (email) => {
+    sentTo = email;
+    setText('su-inbox-email', email);
+    document.getElementById('su-inbox-next').hidden = !buying();
+    start.hidden = true; login.hidden = true; inbox.hidden = false; hide(alertEl);
+    setText('su-title', 'Almost there');
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); hide(alertEl);
     const fd = new FormData(form);
-    const first = String(fd.get('first_name') || '').trim(), last = String(fd.get('last_name') || '').trim();
+    const name = String(fd.get('name') || '').trim();
     const email = String(fd.get('email') || '').trim(), password = String(fd.get('password') || '');
-    if (fd.get('terms') !== 'on') { show(alertEl, 'error', 'Please accept the Terms to continue.'); return; }
+    if (!name) { show(alertEl, 'error', 'Please enter your name.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show(alertEl, 'error', 'Please enter a valid email address.'); return; }
     if (password.length < 8) { show(alertEl, 'error', 'Password must be at least 8 characters.'); return; }
+    const [first, ...rest] = name.split(/\s+/);
     busy(btn, true, 'Creating your account...');
     const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
-        emailRedirectTo: SITE + '/account/login/',
-        data: { first_name: first, last_name: last, full_name: (first + ' ' + last).trim(), signup_source: 'web', marketing_opt_in: fd.get('marketing_opt_in') === 'on', terms_accepted: true },
+        emailRedirectTo: SITE + next,
+        data: { first_name: first, last_name: rest.join(' '), full_name: name, signup_source: 'web', marketing_opt_in: fd.get('marketing_opt_in') === 'on', terms_accepted: true },
       },
     });
     busy(btn, false);
     if (error) { show(alertEl, 'error', friendly(error)); return; }
-    if (data.session) { location.href = '/account/'; return; }
-    form.style.display = 'none';
-    document.querySelectorAll('.oauth, .or-line').forEach((el) => { el.style.display = 'none'; });
-    show(alertEl, 'success', 'Account created! Check your email to confirm your address, then log in.');
+    if (data.session) { location.href = next; return; }
+    showInbox(email);
+  });
+  document.getElementById('su-resend')?.addEventListener('click', async (ev) => {
+    const b = ev.currentTarget; busy(b, true, 'Sending...');
+    const { error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: SITE + next } });
+    busy(b, false);
+    show(alertEl, error ? 'error' : 'success', error ? friendly(error) : `Sent again to ${sentTo}.`);
+  });
+  document.getElementById('su-restart')?.addEventListener('click', (ev) => {
+    ev.preventDefault(); inbox.hidden = true; start.hidden = false; login.hidden = false; hide(alertEl);
+    setText('su-title', 'Create your account'); document.getElementById('su-email')?.focus();
   });
 }
 
@@ -135,6 +178,11 @@ function initLogin() {
   const alertEl = document.getElementById('bm-alert');
   const btn = form.querySelector('button[type="submit"]');
   supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = nextTarget('/account/'); });
+  if (buying()) {
+    drawSteps(1);
+    setText('li-kicker', 'Get Pro');
+    setText('li-sub', 'Log in, then pay securely with Stripe.');
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); hide(alertEl);
     const fd = new FormData(form);
@@ -249,7 +297,11 @@ async function goBilling(name, btn, label) {
 async function initAccount() {
   const root = document.getElementById('bm-account'); if (!root) return;
   const { data: sess } = await supabase.auth.getSession();
-  if (!sess.session) { location.href = '/account/login/?next=' + encodeURIComponent('/account/' + location.search); return; }
+  const q0 = new URLSearchParams(location.search);
+  if (!sess.session) {
+    location.href = q0.get('buy') === 'pro' ? '/account/signup/?plan=pro' : '/account/login/?next=' + encodeURIComponent('/account/' + location.search);
+    return;
+  }
   const user = sess.session.user;
   const prov = user.app_metadata?.provider || 'email';
   const m = user.user_metadata || {};
@@ -268,9 +320,10 @@ async function initAccount() {
   buyBtn?.addEventListener('click', () => goBilling('billing-checkout', buyBtn, 'Opening checkout...'));
   const manageBtn = document.getElementById('bm-manage');
   manageBtn?.addEventListener('click', () => goBilling('billing-portal', manageBtn, 'Opening billing...'));
-  if (q.get('buy') === 'pro' && ent && ent.plan === 'free') {
+  if (q.get('buy') === 'pro') {
     history.replaceState(null, '', '/account/');
-    goBilling('billing-checkout', buyBtn, 'Opening checkout...');
+    if (ent && ent.plan === 'free') { handoff(root); return; }
+    if (ent && ent.plan !== 'free') show(document.getElementById('bm-bill-alert'), 'info', `You already have ${planLine(ent)}. Nothing more to pay.`);
   }
   document.getElementById('acct-pcs')?.addEventListener('click', async (ev) => {
     const b = ev.target.closest('[data-pc]'); if (!b) return;
@@ -290,13 +343,35 @@ async function initAccount() {
   }
 }
 
+// Buying: a card says where they're going (step 2) while checkout opens, instead of the account page flashing by.
+async function handoff(root) {
+  root.style.display = 'none'; document.getElementById('bm-gate')?.remove();
+  const card = document.getElementById('bm-handoff'), alertEl = document.getElementById('ho-alert'), actions = document.getElementById('ho-actions');
+  drawSteps(2); card.hidden = false; card.classList.remove('failed'); actions.hidden = true; hide(alertEl);
+  const r = await callBilling('billing-checkout');
+  if (r.url) { location.href = r.url; return; }
+  card.classList.add('failed'); setText('ho-title', "Checkout didn't open");
+  setText('ho-text', 'Nothing was charged.'); show(alertEl, 'error', r.error); actions.hidden = false;
+  document.getElementById('ho-retry').onclick = () => { setText('ho-title', 'Taking you to secure checkout'); setText('ho-text', "Stripe handles your card; we never see it. You come right back here when you're done."); handoff(root); };
+}
+function canceledNote() {
+  if (new URLSearchParams(location.search).get('checkout') !== 'canceled') return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const n = document.createElement('div');
+  n.className = 'alert show alert-info site-note';
+  n.textContent = 'Checkout canceled. Nothing was charged. Get Pro whenever you are ready.';
+  (document.querySelector('main') || document.body).prepend(n);
+}
+
 // Back from Stripe: the page shows at once, and the plan arrives when Stripe tells the server (usually a few
 // seconds). A spinner says so while it looks again, every 2 seconds for up to a minute.
 function showPaid() {
-  show(document.getElementById('bm-bill-alert'), 'success', "Thanks! You're on Pro. Every tool is yours on your main PC and a remote one. Download AI Project Hub below, then sign in with this account.");
+  drawSteps(3);
+  show(document.getElementById('bm-bill-alert'), 'success', "Thanks! You're on Pro. Download AI Project Hub, open it, and sign in with this account.");
   document.getElementById('acct-billing').style.display = '';
-  const dl = document.getElementById('acct-dl');
-  if (dl) { dl.classList.add('just-paid'); setTimeout(() => dl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 600); }
+  // the download goes to the top: it's the next thing to do
+  const dl = document.getElementById('acct-dl'), head = document.getElementById('dl'), email = document.getElementById('acct-email');
+  if (dl && head && email) { email.after(head, dl); head.classList.add('paid-head'); dl.classList.add('just-paid'); }
 }
 async function confirmPaid(readAcct) {
   const box = document.getElementById('acct-billing');
@@ -346,6 +421,8 @@ function boot() {
   initPasswordToggles();
   initHeader();
   initProviders();
+  keepQuery();
+  canceledNote();
   const page = document.querySelector('[data-bm-page]')?.getAttribute('data-bm-page');
   if (page === 'signup') initSignup();
   else if (page === 'login') initLogin();

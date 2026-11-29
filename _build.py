@@ -218,7 +218,7 @@ PLANS = '''
           <li>Use it on up to 2 devices, kept in sync</li>
           <li>Share threads, projects, and groups with people you invite; no business Claude account needed</li>
         </ul>
-        <a class="btn btn-blue" href="/account/?buy=pro">Create your account</a>
+        <a class="btn btn-blue" href="/account/signup/?plan=pro">Create your account</a>
         <p class="refund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>30-day money-back guarantee</p>
       </div>
       <div class="plan">
@@ -293,7 +293,7 @@ page('index.html', 'AI Project Hub · A shared brain for your Claude projects, o
      HOME, 'home')
 
 # ---------- pricing ----------
-PROMO_BAND = HOME[HOME.index('<section class="promo">'):HOME.index('</section>', HOME.index('<section class="promo">')) + 10].replace('href="#pricing"', 'href="/account/?buy=pro"')
+PROMO_BAND = HOME[HOME.index('<section class="promo">'):HOME.index('</section>', HOME.index('<section class="promo">')) + 10].replace('href="#pricing"', 'href="/account/signup/?plan=pro"')
 
 # The questions, from the reviewed mockup (Nov 29).
 FAQ = [
@@ -568,23 +568,31 @@ BAND = page_hero(bare=True)
 page('account/signup/index.html', 'Create your AI Project Hub account', 'Create your AI Project Hub account.', f'''
 {BAND}  <main class="acct">
   <div class="acct-card" data-bm-page="signup">
-    <span class="kicker">Get started</span>
-    <h1>Create your account</h1>
-    <p class="acct-sub">One account works in the AI Project Hub app and on this website.</p>
+    <ol class="steps" id="bm-steps" hidden></ol>
+    <span class="kicker" id="su-kicker">Get started</span>
+    <h1 id="su-title">Create your account</h1>
+    <p class="acct-sub" id="su-sub">One account works in the AI Project Hub app and on this website.</p>
     <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
-    <label class="agree"><input type="checkbox" name="terms" form="bm-signup-form" required /><span>I agree to the <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a>.</span></label>
+    <div id="su-start">
 {OAUTH}    <form id="bm-signup-form" novalidate>
-      <div class="field-row">
-        <div class="field"><label for="su-first">First name</label><input id="su-first" name="first_name" type="text" autocomplete="given-name" required /></div>
-        <div class="field"><label for="su-last">Last name</label><input id="su-last" name="last_name" type="text" autocomplete="family-name" required /></div>
-      </div>
+      <div class="field"><label for="su-name">Your name</label><input id="su-name" name="name" type="text" autocomplete="name" required /></div>
       <div class="field"><label for="su-email">Email</label><input id="su-email" name="email" type="email" autocomplete="email" required /></div>
       <div class="field"><label for="su-password">Password <span class="hint">(min. 8 characters)</span></label>
         <div class="pw-field"><input id="su-password" name="password" type="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw-toggle" aria-label="Show password"></button></div></div>
       <label class="agree"><input type="checkbox" name="marketing_opt_in" /><span>Send me AI Project Hub news and product updates by email. (optional)</span></label>
-      <button type="submit" class="btn btn-primary">Create account</button>
+      <button type="submit" class="btn btn-primary" id="su-submit">Create account</button>
     </form>
-    <p class="acct-links">Already have an account? <a href="/account/login/">Log in</a></p>
+    <p class="fine">By continuing, you agree to the <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
+    </div>
+    <div class="inbox" id="su-inbox" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+      <h2>Check your inbox</h2>
+      <p>We sent a link to <b id="su-inbox-email"></b>. Open it on this computer to finish creating your account<span id="su-inbox-next">, and it brings you straight to checkout</span>.</p>
+      <p class="fine">Nothing there after a minute? Check spam, or send it again.</p>
+      <button type="button" class="btn btn-ghost" id="su-resend">Send the link again</button>
+      <p class="acct-links"><a href="#" id="su-restart">Use a different email</a></p>
+    </div>
+    <p class="acct-links" id="su-login">Already have an account? <a href="/account/login/" data-keep-query>Log in</a></p>
   </div>
   </main>
 ''')
@@ -593,9 +601,10 @@ page('account/signup/index.html', 'Create your AI Project Hub account', 'Create 
 page('account/login/index.html', 'Log in to AI Project Hub', 'Log in to your AI Project Hub account.', f'''
 {BAND}  <main class="acct">
   <div class="acct-card" data-bm-page="login">
-    <span class="kicker">Welcome back</span>
+    <ol class="steps" id="bm-steps" hidden></ol>
+    <span class="kicker" id="li-kicker">Welcome back</span>
     <h1>Log in</h1>
-    <p class="acct-sub">Use the same account as the AI Project Hub app.</p>
+    <p class="acct-sub" id="li-sub">Use the same account as the AI Project Hub app.</p>
     <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
 {OAUTH}    <form id="bm-login-form" novalidate>
       <div class="field"><label for="li-email">Email</label><input id="li-email" name="email" type="email" autocomplete="email" required /></div>
@@ -603,7 +612,7 @@ page('account/login/index.html', 'Log in to AI Project Hub', 'Log in to your AI 
         <div class="pw-field"><input id="li-password" name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" aria-label="Show password"></button></div></div>
       <button type="submit" class="btn btn-primary">Log in</button>
     </form>
-    <p class="acct-links"><a href="/account/reset/">Forgot password?</a><span class="sep">·</span>New here? <a href="/account/signup/">Create an account</a></p>
+    <p class="acct-links"><a href="/account/reset/">Forgot password?</a><span class="sep">·</span>New here? <a href="/account/signup/" data-keep-query>Create an account</a></p>
   </div>
   </main>
 ''')
@@ -634,7 +643,15 @@ page('account/reset/index.html', 'Reset your AI Project Hub password', 'Reset th
 page('account/index.html', 'Your AI Project Hub account', 'Your AI Project Hub account: plan, PCs, and sign-in.', f'''
 {BAND}  <main class="acct">
   <div class="acct-card" data-bm-page="account">
+    <ol class="steps" id="bm-steps" hidden></ol>
     <p id="bm-gate" class="acct-sub">Loading your account...</p>
+    <div class="handoff" id="bm-handoff" hidden>
+      <span class="spin" aria-hidden="true"></span>
+      <h2 id="ho-title">Taking you to secure checkout</h2>
+      <p id="ho-text">Stripe handles your card; we never see it. You come right back here when you're done.</p>
+      <div id="ho-alert" class="alert" role="status" aria-live="polite"></div>
+      <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
+    </div>
     <div id="bm-account" style="display:none">
       <span class="kicker">Your account</span>
       <h1 id="acct-name"></h1>
