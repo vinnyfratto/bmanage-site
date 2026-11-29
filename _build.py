@@ -125,7 +125,7 @@ def ticker():
     # The guarantee first (Chris, Nov 28), then the holiday price with its monthly figure.
     ends = SALE_ENDS.replace(' ', '&nbsp;')
     month = f'{PRO_SALE / 12:.2f}'
-    g = f'<b>{REFUND_DAYS}-day money-back guarantee:</b>&nbsp;cancel within {REFUND_DAYS} days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a>'
+    g = f'<b>{REFUND_DAYS}-day money-back guarantee:</b>&nbsp;cancel within {REFUND_DAYS} days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a>'
     h = f'<b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;${PRO_SALE}&nbsp;</b>(about ${month} a month), regularly ${PRO_YEAR} a year. Sign up by {ends}. <a href="/pricing/">Subscribe Today</a>'
     spans = [f'<span>{g}</span>'] + [f'<span aria-hidden="true">{x}</span>' for x in [h, g, h, g, h, g, h]]
     return '<div class="topbar" role="region" aria-label="Offer"><div class="ticker">' + ''.join(spans) + '</div></div>\n'
@@ -241,7 +241,7 @@ PLANS = '''
         <a class="btn btn-line" href="#" onclick="document.getElementById('ent').classList.add('open');return false">Contact us</a>
       </div>
     </div>
-    <p class="note">No free trial needed: cancel within 30 days of making your account for a full refund.</p>
+    <p class="note">No free trial needed: cancel within 30 days of making your account for a refund.</p>
 '''
 
 COMPARE = [
@@ -307,7 +307,7 @@ FAQ = [
     ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your computer under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
     ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
     ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
-    ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a full refund."),
+    ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund."),
     ('What are the two devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
     ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
     ('Is there a Mac version?', 'Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Once you subscribe, your account page offers the download for your computer.'),
@@ -722,7 +722,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
           <dt>Plan</dt><dd id="acct-plan"></dd>
           <dt>Status</dt><dd id="acct-status"></dd>
           <dt id="acct-renew-row">Renews</dt><dd id="acct-renew"></dd>
-          <dt id="acct-refund-row">Full refund</dt><dd id="acct-refund"></dd>
+          <dt id="acct-refund-row">Refund</dt><dd id="acct-refund"></dd>
         </dl>
         <div class="acct-billing" id="acct-billing" style="display:none">
           <div id="bm-bill-alert" class="alert" role="status" aria-live="polite"></div>
@@ -730,7 +730,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
           <button type="button" class="btn btn-primary" id="bm-buy" style="display:none">Get Pro</button>
           <button type="button" class="btn btn-ghost" id="bm-manage" style="display:none">Manage billing</button>
         </div>
-        <p class="fine">Manage billing opens Stripe, where you can change your card, get receipts, or cancel. Cancel within {REFUND_DAYS} days of making your account for a full refund. We never see or keep your card.</p>
+        <p class="fine">Manage billing opens Stripe, where you can change your card, get receipts, or cancel. Cancel within {REFUND_DAYS} days of making your account for a refund. We never see or keep your card.</p>
       </section>
 
       <section class="acct-sec" id="sec-dl">

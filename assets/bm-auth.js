@@ -240,7 +240,7 @@ function initReset() {
 
 // ---------- my account ----------
 // The plan comes from the server's bm_entitlement (supabase/plans.sql): the plan in effect (a paid plan, an
-// Enterprise seat, or Free), its end date, the 30 days to cancel for a full refund (from when the account was made;
+// Enterprise seat, or Free), its end date, the 30 days to cancel for a refund (from when the account was made;
 // there is no trial), and the PCs in use, which can be taken off here.
 const STATUS = { active: 'Active', trialing: 'Trial', past_due: 'Payment due', canceled: 'Canceled', expired: 'Expired', paused: 'Paused' };
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
