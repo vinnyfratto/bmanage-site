@@ -455,9 +455,73 @@ function initProfile(user, acct) {
     });
   }
 
-  // deleting: the request carries the account's email
-  const del = document.getElementById('pf-delete');
-  if (del) del.href = 'mailto:privacy@vcinnovationsgroup.com?subject=' + encodeURIComponent('Delete my AI Project Hub account') + '&body=' + encodeURIComponent(`Please delete my AI Project Hub account (${user.email}) and everything you keep about me.`);
+  // deleting: a request to support from our server (bm_request_deletion, the app repo's supabase/notices.sql); the
+  // email link stays as the fallback when the server can't be reached
+  const del = document.getElementById('pf-delete'), delBox = document.getElementById('pf-del-box'), delAlert = document.getElementById('pf-del-alert');
+  if (del) {
+    del.href = 'mailto:privacy@vcinnovationsgroup.com?subject=' + encodeURIComponent('Delete my AI Project Hub account') + '&body=' + encodeURIComponent(`Please delete my AI Project Hub account (${user.email}) and everything you keep about me.`);
+    del.addEventListener('click', (ev) => { ev.preventDefault(); del.hidden = true; delBox.hidden = false; hide(delAlert); });
+    document.getElementById('pf-del-cancel')?.addEventListener('click', () => { delBox.hidden = true; del.hidden = false; });
+    document.getElementById('pf-del-send')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      busy(btn, true, 'Sending...');
+      const { error } = await supabase.rpc('bm_request_deletion', { p_note: document.getElementById('pf-del-note')?.value || '' });
+      busy(btn, false);
+      if (error) { show(delAlert, 'error', "We couldn't send that just now. Email privacy@vcinnovationsgroup.com and we'll take care of it."); delBox.hidden = true; del.hidden = false; return; }
+      supabase.functions.invoke('send-notices', { body: {} }).catch(() => {});
+      delBox.hidden = true;
+      show(delAlert, 'success', `Request sent. We'll email ${user.email} to confirm, then delete your account within 30 days.`);
+    });
+  }
+}
+
+// ---------- Contact us and the Enterprise form: sent by our server (Edge Function site-contact) to support@ ----------
+export async function sendContact(payload) {
+  try {
+    const { data, error } = await supabase.functions.invoke('site-contact', { body: payload });
+    if (!error && data && data.ok) return { ok: true };
+    let msg = (data && data.error) || '';
+    if (!msg && error && error.context && typeof error.context.json === 'function') {
+      try { msg = (await error.context.json()).error || ''; } catch (_e) { /* not JSON */ }
+    }
+    return { error: msg || "We couldn't send that just now. Please try again, or email support@vcinnovationsgroup.com." };
+  } catch (_e) {
+    return { error: "We couldn't send that just now. Please try again, or email support@vcinnovationsgroup.com." };
+  }
+}
+window.bmContact = sendContact; // for the Enterprise form (_ent.html), a plain script
+const pageOpened = Date.now();
+window.bmOpenedAt = pageOpened;
+
+async function initContact() {
+  const form = document.getElementById('bm-contact-form'), alertEl = document.getElementById('bm-alert');
+  if (!form) return;
+  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  const topic = new URLSearchParams(location.search).get('topic');
+  if (topic === 'billing') document.getElementById('ct-topic').value = 'Billing or my plan';
+  if (topic === 'problem') document.getElementById('ct-topic').value = 'A problem with the app';
+  const { data } = await supabase.auth.getSession();
+  const u = data?.session?.user;
+  if (u) {
+    if (!val('ct-email')) document.getElementById('ct-email').value = u.email || '';
+    if (!val('ct-name')) document.getElementById('ct-name').value = u.user_metadata?.full_name || u.user_metadata?.name || '';
+  }
+  let from = '';
+  try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname; } catch (_e) { /* none */ }
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); hide(alertEl);
+    const name = val('ct-name'), email = val('ct-email'), message = val('ct-message');
+    if (!name) return show(alertEl, 'error', 'Type your name.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return show(alertEl, 'error', 'Type an email address we can reply to.');
+    if (message.length < 2) return show(alertEl, 'error', 'Type your message.');
+    const btn = form.querySelector('button[type=submit]');
+    busy(btn, true, 'Sending...');
+    const r = await sendContact({ kind: 'contact', name, email, topic: val('ct-topic'), message, page: from, website: val('ct-website'), ms: Date.now() - pageOpened });
+    busy(btn, false);
+    if (r.error) return show(alertEl, 'error', r.error);
+    setText('ct-sent-to', email);
+    form.hidden = true; document.getElementById('bm-contact-done').hidden = false;
+  });
 }
 
 // Buying: a card says where they're going (step 2) while checkout opens, instead of the account page flashing by.
@@ -545,5 +609,6 @@ function boot() {
   else if (page === 'login') initLogin();
   else if (page === 'reset') initReset();
   else if (page === 'account') initAccount();
+  else if (page === 'contact') initContact();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

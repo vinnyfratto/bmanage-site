@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/site.css?v=202611291533" />
+  <link rel="stylesheet" href="/site.css?v=202611291557" />
   <script src="/assets/bm-config.js"></script>
-  <script type="module" src="/assets/bm-auth.js?v=202611291533"></script>
+  <script type="module" src="/assets/bm-auth.js?v=202611291557"></script>
 </head>
 <body>
 <div class="topbar" role="region" aria-label="Offer"><div class="ticker"><span><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span></div></div>
@@ -228,7 +228,7 @@
       <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A desktop app for Claude, by VC Innovations Group, LLC.</p></div>
       <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
       <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy Statement</a><a href="/terms.html">Terms of Service</a></div>
-      <div><h4>Contact</h4><a href="mailto:support@vcinnovationsgroup.com?subject=AI%20Project%20Hub%20question">Have questions? Email us</a></div>
+      <div><h4>Contact</h4><a href="/contact/">Contact us</a></div>
     </div>
     <div class="f-bottom"><span>&copy; 2026 VC Innovations Group, LLC. All rights reserved.</span><span>AI Project Hub</span></div>
     <p class="legal-line">Not affiliated with Anthropic. Claude is a trademark of Anthropic, PBC.</p>
@@ -255,9 +255,11 @@
         <div><label for="e10">Timeline</label><select id="e10"><option value="">Pick one</option><option>Now</option><option>This quarter</option><option>Just exploring</option></select></div>
         <div><label for="e11">How did you hear about us?</label><input id="e11" /></div>
       </div>
-      <button class="btn btn-blue" type="submit">Send</button>
+      <div class="hp" aria-hidden="true"><label for="e12">Leave this empty</label><input id="e12" tabindex="-1" autocomplete="off" /></div>
+      <div class="alert" id="entAlert" role="status" aria-live="polite"></div>
+      <button class="btn btn-blue" type="submit" id="entSend">Send</button>
     </form>
-    <div class="thanks" id="entDone" hidden><h3>Thanks, we'll be in touch</h3><p style="color:var(--muted)">Your email app opened with your answers filled in. Press Send there and we'll reply within one business day.</p></div>
+    <div class="thanks" id="entDone" hidden><h3>Thanks, we'll be in touch</h3><p style="color:var(--muted)">Your answers are on their way to our team. We'll reply to <b id="entTo"></b> within one business day.</p></div>
   </div>
 </div>
 <script>
@@ -265,17 +267,32 @@
   // The holiday price ends January 31, 2027, end of day in Texas (Stripe's coupon stops at 2027-02-01 06:00 UTC).
   var left = Math.ceil((Date.parse('2027-02-01T06:00:00Z') - Date.now()) / 86400000);
   document.querySelectorAll('.days-left').forEach(function (el) { if (left > 0) el.textContent = left === 1 ? 'Last day' : left + ' days left'; else el.remove(); });
+  // Sent by our server (Edge Function site-contact, through bm-auth.js) to support@, with Reply-To the person.
+  // Only when the server can't be reached does it fall back to opening the person's email app.
+  var opened = Date.now();
   window.sendEnt = function (e) {
-    // No server form yet: open the person's email app with the answers filled in.
     e.preventDefault();
-    var f = document.getElementById('entForm'), lines = [];
-    f.querySelectorAll('input, select, textarea').forEach(function (el) {
-      var label = f.querySelector('label[for="' + el.id + '"]');
-      if (el.value) lines.push((label ? label.textContent.replace(/\s+/g, ' ').trim() : el.id) + ': ' + el.value);
+    var f = document.getElementById('entForm'), v = function (id) { return (document.getElementById(id).value || '').trim(); };
+    var al = document.getElementById('entAlert'), btn = document.getElementById('entSend');
+    var payload = { kind: 'enterprise', name: v('e1'), email: v('e2'), company: v('e3'), seats: v('e4'), message: v('e5'), role: v('e6'), phone: v('e7'),
+      plans: v('e8'), computers: v('e9'), timeline: v('e10'), heard: v('e11'), website: v('e12'), ms: Date.now() - opened };
+    function done() { document.getElementById('entTo').textContent = payload.email; f.hidden = true; document.getElementById('entDone').hidden = false; }
+    function mailApp() {
+      var lines = [];
+      f.querySelectorAll('input, select, textarea').forEach(function (el) {
+        var label = f.querySelector('label[for="' + el.id + '"]');
+        if (el.value && el.id !== 'e12') lines.push((label ? label.textContent.replace(/\s+/g, ' ').trim() : el.id) + ': ' + el.value);
+      });
+      location.href = 'mailto:support@vcinnovationsgroup.com?subject=' + encodeURIComponent('AI Project Hub Enterprise: ' + payload.company) + '&body=' + encodeURIComponent(lines.join('
+'));
+    }
+    if (!window.bmContact) { mailApp(); done(); return false; }
+    al.className = 'alert'; btn.disabled = true; btn.textContent = 'Sending...';
+    window.bmContact(payload).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Send';
+      if (r && r.ok) return done();
+      al.className = 'alert show alert-error'; al.textContent = (r && r.error) || "We couldn't send that just now.";
     });
-    var company = document.getElementById('e3').value;
-    location.href = 'mailto:support@vcinnovationsgroup.com?subject=' + encodeURIComponent('AI Project Hub Enterprise: ' + company) + '&body=' + encodeURIComponent(lines.join('\n'));
-    f.hidden = true; document.getElementById('entDone').hidden = false;
     return false;
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { document.getElementById('ent').classList.remove('open'); var h = document.querySelector('header'); if (h) h.classList.remove('open'); } });

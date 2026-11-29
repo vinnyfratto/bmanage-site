@@ -86,7 +86,7 @@ FOOTER = f'''  <footer>
           </div>
           <div class="foot-col">
             <h4>Contact</h4>
-            <a href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20question">Have questions? Email us</a>
+            <a href="/contact/">Contact us</a>
           </div>
         </div>
       </div>
@@ -182,7 +182,7 @@ NEW_FOOTER = f'''
       <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A desktop app for Claude, by VC Innovations Group, LLC.</p></div>
       <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
       <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy Statement</a><a href="/terms.html">Terms of Service</a></div>
-      <div><h4>Contact</h4><a href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20question">Have questions? Email us</a></div>
+      <div><h4>Contact</h4><a href="/contact/">Contact us</a></div>
     </div>
     <div class="f-bottom"><span>&copy; 2026 VC Innovations Group, LLC. All rights reserved.</span><span>AI Project Hub</span></div>
     <p class="legal-line">Not affiliated with Anthropic. Claude is a trademark of Anthropic, PBC.</p>
@@ -334,7 +334,7 @@ page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is 
     <div>
       <span class="kicker">Questions</span>
       <h2>Before you buy</h2>
-      <p style="margin-top:14px">Still wondering about something? <a class="text-link" style="color:var(--blue2)" href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20question">Email us</a>.</p>
+      <p style="margin-top:14px">Still wondering about something? <a class="text-link" style="color:var(--blue2)" href="/contact/">Write to us</a>.</p>
       <div class="underline"></div>
     </div>
     <div class="faq">
@@ -646,6 +646,32 @@ page('account/reset/index.html', 'Reset your AI Project Hub password', 'Reset th
   </main>
 ''')
 
+# ---------- contact (Nov 29): the form sends from our server (Edge Function site-contact) to support@, Reply-To the person ----------
+page('contact/index.html', 'Contact us · AI Project Hub', 'Questions about AI Project Hub, billing, or a problem with the app? Write to us and we reply within one business day.', f'''
+{BAND}  <main class="acct">
+  <div class="acct-card" data-bm-page="contact">
+    <span class="kicker">Contact</span>
+    <h1>Write to us</h1>
+    <p class="acct-sub">Questions, billing, or a problem with the app: we read every message and reply within one business day.</p>
+    <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
+    <form id="bm-contact-form" novalidate>
+      <div class="field"><label for="ct-name">Your name</label><input id="ct-name" name="name" autocomplete="name" maxlength="120" required /></div>
+      <div class="field"><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" autocomplete="email" maxlength="254" required /></div>
+      <div class="field"><label for="ct-topic">What is it about?</label><select id="ct-topic" name="topic"><option>A question</option><option>Billing or my plan</option><option>A problem with the app</option><option>Something else</option></select></div>
+      <div class="field"><label for="ct-message">Message</label><textarea id="ct-message" name="message" rows="6" maxlength="5000" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="ct-website">Leave this empty</label><input id="ct-website" name="website" tabindex="-1" autocomplete="off" /></div>
+      <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+    <div class="thanks" id="bm-contact-done" hidden>
+      <h2>Thanks, it's on its way</h2>
+      <p class="acct-sub">We'll reply to <b id="ct-sent-to"></b> within one business day.</p>
+      <p class="acct-links"><a href="/">Back to the home page</a></p>
+    </div>
+    <p class="fine">Or email <a href="mailto:{EMAIL}">{EMAIL}</a>. For privacy requests, <a href="mailto:privacy@vcinnovationsgroup.com">privacy@vcinnovationsgroup.com</a>.</p>
+  </div>
+  </main>
+''')
+
 # ---------- account: my account ----------
 page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub account: profile, plan and billing, downloads, devices, and sign-in.', f'''
 {BAND}  <main class="acct acct-wide">
@@ -753,6 +779,8 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
         <h2 class="acct-section">Delete your account</h2>
         <p class="fine">We delete your account and everything we keep about you within 30 days. Your projects, threads, and bots stay on your computers. If you have Pro, cancel it in Manage billing first so you aren't charged again.</p>
         <a class="btn btn-ghost btn-small" id="pf-delete" href="mailto:privacy@vcinnovationsgroup.com?subject=Delete%20my%20AI%20Project%20Hub%20account">Ask us to delete my account</a>
+        <div class="del-confirm" id="pf-del-box" hidden><p class="fine">We will email you to confirm, then delete it within 30 days. Anything you want us to know? <small class="hint">(optional)</small></p><textarea id="pf-del-note" rows="2" maxlength="2000"></textarea><div class="row-btns"><button type="button" class="btn btn-small btn-danger" id="pf-del-send">Send the request</button><button type="button" class="btn btn-ghost btn-small" id="pf-del-cancel">Keep my account</button></div></div>
+        <div id="pf-del-alert" class="alert" role="status" aria-live="polite"></div>
       </section>
     </div>
   </div>
