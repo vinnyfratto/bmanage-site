@@ -30,10 +30,8 @@ function drawDownload() {
   const win = document.getElementById('dl-win'), mac = document.getElementById('dl-mac'); if (!win || !mac) return;
   win.href = dlUrl('win'); mac.href = dlUrl('mac');
   const os = thisOs(), first = os || 'win';
-  // this computer's download comes first and stands out; the other is a quiet second
-  const box = document.getElementById('dl-buttons');
-  if (first === 'mac') box.prepend(mac);
-  (first === 'mac' ? win : mac).classList.add('other');
+  // both buttons look the same (Vinny, Nov 29: both dark); this computer's comes first
+  if (first === 'mac') document.getElementById('dl-buttons').prepend(mac);
   document.getElementById('dl-note').innerHTML = os
     ? DL[first].note + ' Then sign in with this account.'
     : `${DL.win.note}<br />${DL.mac.note}<br />Then sign in with this account.`;

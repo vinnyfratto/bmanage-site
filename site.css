@@ -532,8 +532,6 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .dl-btn .os { width: 28px; height: 28px; flex: none; }
 .dl-btn span { display: flex; flex-direction: column; line-height: 1.15; font-size: 18px; font-weight: 700; }
 .dl-btn small { font-size: 12px; font-weight: 500; opacity: .8; }
-.dl-btn.other { background: #fff; color: var(--ink); border-color: #d5dbe5; }
-.dl-btn.other:hover { border-color: var(--blue); color: var(--blue); background: #fff; }
 .acct-dl .dl-meta { margin: 0 0 12px; font-size: 13.5px; }
 @media (max-width: 560px) {
   .dl-buttons { grid-template-columns: 1fr; }
