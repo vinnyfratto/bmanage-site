@@ -550,22 +550,13 @@ page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations 
 ''', 'privacy')
 
 # ---------- terms ----------
-page('terms.html', 'Terms of service · AI Project Hub', 'The terms for using AI Project Hub, by VC Innovations Group.', f'''
-{page_hero('AI Project Hub', 'Terms of service', extra='<p class="meta">Last updated ' + UPDATED + '</p>')}
+# The Terms of Service (Nov 29): _terms.html, made from VC_Innovations_Group_Terms_of_Service_DRAFT_v2_20261129.docx.
+TERMS_DATE = 'November 28, 2026'
+page('terms.html', 'Terms of Service · AI Project Hub', 'The Terms of Service for AI Project Hub and the other applications of VC Innovations Group LLC.', page_hero('VC Innovations Group LLC', 'Terms of Service', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group LLC<br />Effective Date: ' + TERMS_DATE + ' · Last Updated: ' + TERMS_DATE + '</p>') + '''
   <section class="legal">
     <div class="wrap">
       <div class="prose">
-        <p>AI Project Hub is a desktop app and website made by VC Innovations Group. By creating an account or using it, you agree to these terms.</p>
-        <h2>Using AI Project Hub</h2>
-        <p>AI Project Hub is under development. It is provided as is, without warranties of any kind. You're responsible for the bots you set up, what you let them do, and the projects you run them on. Bots run with Claude Code under your own Claude account, so Anthropic's terms apply to that use too.</p>
-        <h2>Your account and teams</h2>
-        <p>Keep your account secure, whether you sign in with email, Google, or GitHub. Only invite people you mean to work with, and don't use AI Project Hub to break the law or anyone's rights.</p>
-        <h2>Plans</h2>
-        <p>AI Project Hub has two plans, Pro and Enterprise, listed on the <a href="/pricing/">pricing page</a>. Before you buy, you see the price, the billing period, and how many devices the plan allows. A sale price applies only to sign-ups by its end date. There is no free trial: if you cancel within {REFUND_DAYS} days of making your account, you get a full refund. After that, you can cancel any time and keep your plan until the end of the period you paid for. Enterprise is priced and agreed with each company. AI Project Hub's price doesn't include Claude: your Claude plan with Anthropic is separate.</p>
-        <h2>Limits</h2>
-        <p>To the extent the law allows, VC Innovations Group isn't liable for indirect or lost-profit damages from using AI Project Hub. We may change or stop the service, and we may update these terms; the date above shows the latest version.</p>
-        <h2>Contact</h2>
-        <p><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+''' + io.open(os.path.join(D, '_terms.html'), encoding='utf-8').read() + '''
       </div>
     </div>
   </section>
