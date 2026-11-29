@@ -116,16 +116,19 @@ def new_head(title, desc, robots=''):
 
 
 def ticker():
+    # The guarantee first (Chris, Nov 28), then the holiday price with its monthly figure.
     ends = SALE_ENDS.replace(' ', '&nbsp;')
-    a = f'<b>Holiday price:</b>&nbsp;Pro is <b>&nbsp;${PRO_SALE}&nbsp;</b> for your first year, normally ${PRO_YEAR}. Sign up by {ends}. <a href="/account/?buy=pro">Subscribe Today</a>'
-    b = f'<b>Limited-time offer:</b>&nbsp;get your first year of Pro for <b>&nbsp;${PRO_SALE}</b>, with a {REFUND_DAYS}-day money-back guarantee. <a href="/account/?buy=pro">Subscribe Today</a>'
-    spans = [f'<span>{a}</span>'] + [f'<span aria-hidden="true">{x}</span>' for x in [b, a, b, a, b, a, b]]
-    return '<div class="topbar" role="region" aria-label="Holiday price"><div class="ticker">' + ''.join(spans) + '</div></div>\n'
+    month = f'{PRO_SALE / 12:.2f}'
+    g = f'<b>{REFUND_DAYS}-day money-back guarantee:</b>&nbsp;cancel within {REFUND_DAYS} days of making your account and get a full refund. <a href="/pricing/">Subscribe Today</a>'
+    h = f'<b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;${PRO_SALE}&nbsp;</b>(about ${month} a month), regularly ${PRO_YEAR} a year. Sign up by {ends}. <a href="/pricing/">Subscribe Today</a>'
+    spans = [f'<span>{g}</span>'] + [f'<span aria-hidden="true">{x}</span>' for x in [h, g, h, g, h, g, h]]
+    return '<div class="topbar" role="region" aria-label="Offer"><div class="ticker">' + ''.join(spans) + '</div></div>\n'
 
 
 def new_header(on=''):
-    links = [('/', 'Home', 'home'), ('/#features', 'Features', 'features'), ('/pricing/', 'Pricing', 'pricing'), ('/pricing/#faq', 'Questions', 'faq'), ('/privacy.html', 'Privacy', 'privacy')]
+    links = [('/', 'Home', 'home'), ('/#groups', 'Features', 'features'), ('/pricing/', 'Pricing', 'pricing'), ('/pricing/#faq', 'Questions', 'faq'), ('/privacy.html', 'Privacy', 'privacy')]
     nav = ''.join(f'<a href="{h}"{" class=\"on\"" if k == on else ""}>{l}</a>' for h, l, k in links)
+    mnav = ''.join(f'<a href="{h}">{l}</a>' for h, l, k in links)
     return f'''
 <header>
   <div class="wrap nav">
@@ -136,7 +139,9 @@ def new_header(on=''):
     <div class="nav-cta">
       <a class="btn btn-line" href="/account/login/" data-bm-account>Log in</a>
       <a class="btn btn-blue" href="/account/signup/" data-bm-signup>Create account</a>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
+    <nav class="mnav" onclick="if(event.target.tagName==='A')this.closest('header').classList.remove('open')">{mnav}<hr /><a href="/account/login/" data-bm-account>Log in</a></nav>
   </div>
 </header>
 
@@ -162,19 +167,22 @@ def page_hero(kicker='', h1='', lede='', extra='', bare=False):
 '''
 
 
+ENT = io.open(os.path.join(D, '_ent.html'), encoding='utf-8').read().replace('{{EMAIL}}', EMAIL)
 NEW_FOOTER = f'''
 <footer>
   {WASH.format('left:-200px;top:-120px')}
   <div class="wrap">
     <div class="f-grid">
-      <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A Windows app for Claude Code, by VC Innovations Group.</p></div>
-      <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#features">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
+      <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A Windows app for Claude, by VC Innovations Group.</p></div>
+      <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
       <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a></div>
       <div><h4>Contact</h4><a href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20question">Have questions? Email us</a></div>
     </div>
     <div class="f-bottom"><span>&copy; 2026 VC Innovations Group. All rights reserved.</span><span>AI Project Hub</span></div>
+    <p class="legal-line">Not affiliated with Anthropic. Claude is a trademark of Anthropic, PBC.</p>
   </div>
 </footer>
+{ENT}
 </body>
 </html>
 '''
@@ -194,40 +202,40 @@ def page(path, title, desc, body, on='', robots='', legacy=False):
 YES = '<span class="yes" aria-label="Included">&#10003;</span>'
 NO = '<span class="no" aria-label="Not included">&ndash;</span>'
 
-PLANS = f'''
+# The plans, from the reviewed mockup (Nov 29): Pro and Enterprise; Contact us opens the Enterprise form.
+PLANS = '''
     <div class="plans">
       <div class="plan main">
         <span class="tag">Holiday price</span>
         <h3>Pro</h3>
-        <p class="for">For one person: every tool in AI Project Hub, on your main PC and a remote one.</p>
-        <div class="price"><s>${PRO_YEAR}</s><strong>${PRO_SALE}</strong><small>/ year</small></div>
-        <p class="sub">${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year.</p>
+        <p class="for">For one person keeping their own work organized.</p>
+        <div class="price"><s>$39</s><strong>$29</strong><small>/ year</small></div>
+        <p class="monthly">About $2.42 a month your first year</p>
+        <p class="app-only">You pay for the app only; the AI runs on the Claude plan you already have.</p>
+        <p class="sub">Regularly $39/year. Holiday price for sign-ups through January 31, 2027.</p>
         <ul>
-          <li>Groups that link projects, Code threads, and claude.ai chats into one shared brain</li>
-          <li>Work on the same code from your desktop or your laptop</li>
-          <li>Bots you build as a visual flow, on a schedule or after each commit</li>
-          <li>Every Claude Code thread and claude.ai chat in one list</li>
-          <li>Inbox, run history, skills, and connectors</li>
-          <li>Teams: invite people by email</li>
+          <li>Shared brain, groups, bots, and all your Claude work in one window</li>
+          <li>Use it on up to 2 devices, kept in sync</li>
+          <li>Share threads, projects, and groups with people you invite; no business Claude account needed</li>
         </ul>
-        <a class="btn btn-blue" href="/account/?buy=pro">Get Pro</a>
+        <a class="btn btn-blue" href="/account/?buy=pro">Create your account</a>
+        <p class="refund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>30-day money-back guarantee</p>
       </div>
       <div class="plan">
         <h3>Enterprise</h3>
-        <p class="for">For companies: every tool, plus a server of your own so departments and teams work from the same notes.</p>
+        <p class="for">For companies that want every team working from the same notes.</p>
         <div class="price"><strong style="font-size:40px">Let's talk</strong></div>
         <p class="sub">Priced for your company, by seats and departments.</p>
         <ul>
           <li>Everything in Pro, for every seat</li>
-          <li>A dedicated server that keeps your threads available from any approved PC</li>
-          <li>Groups across departments, teams, or the whole company</li>
-          <li>Threads, projects, and bots in a group work from that group's notes</li>
-          <li>Seats assigned by email, and invoices</li>
+          <li>A dedicated server that keeps your company's threads available</li>
+          <li>Admin controls, onboarding help, and priority support</li>
+          <li>Invoice billing</li>
         </ul>
-        <a class="btn btn-line" href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20Enterprise">Contact us</a>
+        <a class="btn btn-line" href="#" onclick="document.getElementById('ent').classList.add('open');return false">Contact us</a>
       </div>
     </div>
-    <p class="note">Every plan includes every tool. The AI runs on your own Claude plan (Pro or Max), never an API key, so the price covers the app, not AI usage. No free trial: cancel within {REFUND_DAYS} days of making your account for a full refund.</p>
+    <p class="note">No free trial needed: cancel within 30 days of making your account for a full refund.</p>
 '''
 
 COMPARE = [
@@ -285,17 +293,20 @@ page('index.html', 'AI Project Hub · A shared brain for your Claude projects, o
      HOME, 'home')
 
 # ---------- pricing ----------
-PROMO_BAND = HOME[HOME.index('<!-- 10. promo band'):HOME.index('</section>', HOME.index('<!-- 10. promo band')) + 10]
+PROMO_BAND = HOME[HOME.index('<section class="promo">'):HOME.index('</section>', HOME.index('<section class="promo">')) + 10].replace('href="#pricing"', 'href="/account/?buy=pro"')
 
+# The questions, from the reviewed mockup (Nov 29).
 FAQ = [
-    ('Do I need a Claude plan?', 'Yes. AI Project Hub runs Claude Code on your PC under your own Claude account, on Claude Pro or Max. It never uses an API key and never charges for AI. Your Claude usage counts against your Claude plan, the same as running Claude Code yourself.'),
-    ('How does the holiday price work?', f'Sign up for Pro by {SALE_ENDS} and your first year is ${PRO_SALE}. It renews at ${PRO_YEAR} a year.'),
-    ('Is there a free trial?', f'No. If you cancel within {REFUND_DAYS} days of making your account, you get a full refund.'),
-    ('What are the 2 devices?', 'Your main PC and a remote one, like a laptop. Link them once and the laptop can use everything on the main PC. You can remove a device any time from <a href="/account/">your account</a>.'),
-    ('Does Pro leave anything out?', 'No. Pro has every tool: groups and brains, two devices, bots and schedules, threads and claude.ai chats, skills and connectors, and Teams. Enterprise adds a server for your company.'),
-    ('What does the Enterprise server do?', "It hosts your company's threads, so they're available from any approved PC, not only the one where they started. Groups can cover a department, a team, or the whole company, and every thread, project, and bot in a group works from that group's notes."),
-    ('Does my code leave my PC?', "On Pro, no. Projects, bots, runs, reports, and threads stay on your computer. Our server keeps only your account, plan, devices, and teams; the <a href=\"/privacy.html\">privacy policy</a> lists all of it. On Enterprise, threads are kept on your company's server."),
-    ('What if I stop paying?', 'Nothing you made is deleted. Your bots stay in their files, and your groups and brains stay on your PC.'),
+    ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your PC under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
+    ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
+    ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
+    ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a full refund."),
+    ('What are the 2 devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
+    ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your PC, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
+    ('Is there a Mac version?', 'Not yet. AI Project Hub is for Windows 10 and 11.'),
+    ('Where does my data live?', 'On your PC. Projects, threads, groups, brains, bots, and reports stay on your computer. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.'),
+    ('What if my desktop is off?', "Your laptop can't reach it until it's back on, since your work and Claude Code run on the desktop. Scheduled bots run whenever the desktop is on, even with AI Project Hub closed, and a missed run starts when it's back."),
+    ('Can I share threads with someone else?', 'Yes. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan.'),
 ]
 FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))
 
