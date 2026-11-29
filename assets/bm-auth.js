@@ -27,20 +27,22 @@ function thisOs() {
   return '';
 }
 function drawDownload() {
-  const main = document.getElementById('dl-main'); if (!main) return;
-  const os = thisOs(), first = os || 'win', other = first === 'win' ? 'mac' : 'win';
-  main.href = dlUrl(first);
-  main.textContent = `Download for ${DL[first].name}`;
-  document.getElementById('dl-other').innerHTML = os
-    ? `On a ${DL[other].name === 'Mac' ? 'Mac' : 'Windows PC'}? <a href="${dlUrl(other)}">Download for ${DL[other].name}</a>`
-    : `AI Project Hub runs on Windows and Mac computers. <a href="${dlUrl('mac')}">Download for Mac</a>`;
-  document.getElementById('dl-note').innerHTML = DL[first].note + ' Then sign in with this account.';
-  // the version and size, when GitHub says (a link works without it)
+  const win = document.getElementById('dl-win'), mac = document.getElementById('dl-mac'); if (!win || !mac) return;
+  win.href = dlUrl('win'); mac.href = dlUrl('mac');
+  const os = thisOs(), first = os || 'win';
+  // this computer's download comes first and stands out; the other is a quiet second
+  const box = document.getElementById('dl-buttons');
+  if (first === 'mac') box.prepend(mac);
+  (first === 'mac' ? win : mac).classList.add('other');
+  document.getElementById('dl-note').innerHTML = os
+    ? DL[first].note + ' Then sign in with this account.'
+    : `${DL.win.note}<br />${DL.mac.note}<br />Then sign in with this account.`;
+  // the version and size, when GitHub says (the links work without it)
   fetch(`https://api.github.com/repos/${DL_REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((rel) => {
     if (!rel) return;
     const a = (rel.assets || []).find((x) => x.name === DL[first].file);
     const v = String(rel.tag_name || '').replace(/^v/, '');
-    setText('dl-meta', [v && `Version ${v}`, a && `${Math.round(a.size / 1e6)} MB`, rel.published_at && `released ${fmtDate(rel.published_at)}`].filter(Boolean).join(' · '));
+    setText('dl-meta', [v && `Version ${v}`, a && `${DL[first].name} ${Math.round(a.size / 1e6)} MB`, rel.published_at && `released ${fmtDate(rel.published_at)}`].filter(Boolean).join(' · '));
   }).catch(() => {});
 }
 
@@ -306,10 +308,10 @@ async function initAccount() {
   const prov = user.app_metadata?.provider || 'email';
   const m = user.user_metadata || {};
   const readAcct = async () => (await supabase.from('bm_users')
-    .select('full_name, plan_status, created_at, payment_provider').eq('id', user.id).maybeSingle()).data;
+    .select('full_name, plan_status, created_at, payment_provider, marketing_opt_in').eq('id', user.id).maybeSingle()).data;
   const acct = await readAcct();
   const { data: ent, error } = await supabase.rpc('bm_entitlement', { p_device: '' });
-  setText('acct-name', (acct && acct.full_name) || m.full_name || m.name || m.user_name || user.email);
+  drawName((acct && acct.full_name) || m.full_name || m.name || m.user_name || '', user.email);
   setText('acct-email', user.email || '');
   setText('acct-provider', prov === 'github' ? 'GitHub' : prov === 'google' ? 'Google' : 'Email and password');
   setText('acct-since', fmtDate((acct && acct.created_at) || user.created_at));
@@ -334,6 +336,7 @@ async function initAccount() {
     if (again) drawDevices(again);
   });
   document.getElementById('bm-signout')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
+  initProfile(user, acct);
   root.style.display = '';
   document.getElementById('bm-gate')?.remove();
   if (q.get('checkout') === 'done') {
@@ -341,6 +344,122 @@ async function initAccount() {
     if (ent && ent.plan !== 'free') { showPaid(); return; }
     confirmPaid(readAcct);
   }
+}
+
+// ---------- My account: what a person can change about themselves ----------
+// The name and the news setting go through the server's bm_update_profile (supabase/profile.sql); the name is also
+// kept in the sign-in's own details. A new email or password goes through Supabase's sign-in, which emails a link
+// to confirm a new address. Google and GitHub accounts take their email from there, so they have no password here.
+function initials(name, email) {
+  const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+  const s = w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] || email || '?').slice(0, 2);
+  return s.toUpperCase();
+}
+function drawName(name, email) {
+  setText('acct-name', name || email);
+  setText('pf-name', name || 'Not set');
+  setText('acct-avatar', initials(name, email));
+}
+function toggleForm(form, open) {
+  form.hidden = !open;
+  if (open) form.querySelector('input')?.focus();
+}
+function wireForm(btnId, formId) {
+  const btn = document.getElementById(btnId), form = document.getElementById(formId);
+  if (!btn || !form) return null;
+  btn.addEventListener('click', () => toggleForm(form, form.hidden));
+  form.querySelector('[data-cancel]')?.addEventListener('click', () => { form.reset(); toggleForm(form, false); });
+  return form;
+}
+async function saveProfile(name, news) {
+  const { data, error } = await supabase.rpc('bm_update_profile', { p_full_name: name, p_marketing: news });
+  if (error) return { error: /bm_update_profile|schema cache|not find the function/i.test(error.message) ? "Saving isn't switched on yet. Try again soon." : friendly(error) };
+  return { data };
+}
+function initProfile(user, acct) {
+  const prov = user.app_metadata?.provider || 'email';
+  const viaEmail = prov === 'email';
+  const alertEl = document.getElementById('acct-alert');
+  const where = prov === 'github' ? 'GitHub' : 'Google';
+  setText('pf-email', user.email || '');
+  if (user.new_email) setText('pf-email-hint', `Waiting for you to confirm ${user.new_email}: open the link we sent there.`);
+
+  // name
+  const nameForm = wireForm('pf-name-edit', 'pf-name-form');
+  document.getElementById('pf-name-edit')?.addEventListener('click', () => { document.getElementById('pf-name-in').value = document.getElementById('pf-name').textContent === 'Not set' ? '' : document.getElementById('pf-name').textContent; });
+  nameForm?.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); hide(alertEl);
+    const name = document.getElementById('pf-name-in').value.trim();
+    if (!name) { show(alertEl, 'error', 'Type your name.'); return; }
+    const btn = nameForm.querySelector('[type=submit]'); busy(btn, true, 'Saving...');
+    const r = await saveProfile(name, null);
+    await supabase.auth.updateUser({ data: { full_name: name } });
+    busy(btn, false);
+    if (r.error) { show(alertEl, 'error', r.error); return; }
+    drawName(name, user.email); toggleForm(nameForm, false); show(alertEl, 'success', 'Your name is saved.');
+  });
+
+  // email: only for email and password accounts
+  const emailBtn = document.getElementById('pf-email-edit');
+  if (!viaEmail) { emailBtn?.remove(); setText('pf-email-hint', `Your email comes from your ${where} account.`); }
+  const emailForm = viaEmail ? wireForm('pf-email-edit', 'pf-email-form') : null;
+  emailForm?.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); hide(alertEl);
+    const email = document.getElementById('pf-email-in').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { show(alertEl, 'error', 'Type a full email address.'); return; }
+    if (email.toLowerCase() === String(user.email).toLowerCase()) { show(alertEl, 'error', "That's the email you already use."); return; }
+    const btn = emailForm.querySelector('[type=submit]'); busy(btn, true, 'Sending...');
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${SITE}/account/?email=changed` });
+    busy(btn, false);
+    if (error) { show(alertEl, 'error', friendly(error)); return; }
+    toggleForm(emailForm, false); emailForm.reset();
+    setText('pf-email-hint', `Waiting for you to confirm ${email}: open the link we sent there.`);
+    show(alertEl, 'info', `We sent a link to ${email}. Your email changes once you open it. If a message also comes to ${user.email}, confirm it there too.`);
+  });
+  if (new URLSearchParams(location.search).get('email') === 'changed') {
+    history.replaceState(null, '', '/account/');
+    show(alertEl, 'success', `Your email is now ${user.email}.`);
+  }
+
+  // password
+  const pwBtn = document.getElementById('pw-edit');
+  if (!viaEmail) { pwBtn?.remove(); setText('pw-val', `None needed: you sign in with ${where}`); }
+  else setText('pw-val', 'Set');
+  const pwForm = viaEmail ? wireForm('pw-edit', 'pw-form') : null;
+  pwForm?.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); hide(alertEl);
+    const a = document.getElementById('pw-new').value, b = document.getElementById('pw-again').value;
+    if (a.length < 8) { show(alertEl, 'error', 'Use at least 8 characters.'); return; }
+    if (a !== b) { show(alertEl, 'error', "The two passwords don't match."); return; }
+    const btn = pwForm.querySelector('[type=submit]'); busy(btn, true, 'Saving...');
+    const { error } = await supabase.auth.updateUser({ password: a });
+    busy(btn, false);
+    if (error) { show(alertEl, 'error', /reauth|recent/i.test(error.message) ? 'For your safety, log out and back in, then change your password.' : friendly(error)); return; }
+    pwForm.reset(); toggleForm(pwForm, false); show(alertEl, 'success', 'Your password is changed. We emailed you to say so.');
+  });
+
+  // sign out everywhere
+  document.getElementById('bm-signout-all')?.addEventListener('click', async (ev) => {
+    busy(ev.currentTarget, true, 'Signing out...');
+    await supabase.auth.signOut({ scope: 'global' }); location.href = '/';
+  });
+
+  // product news
+  const news = document.getElementById('pf-news');
+  if (news) {
+    news.checked = !!(acct && acct.marketing_opt_in);
+    news.addEventListener('change', async () => {
+      setText('pf-news-state', 'Saving...');
+      const r = await saveProfile(null, news.checked);
+      if (r.error) { news.checked = !news.checked; setText('pf-news-state', ''); show(alertEl, 'error', r.error); return; }
+      setText('pf-news-state', 'Saved.');
+      setTimeout(() => setText('pf-news-state', ''), 2500);
+    });
+  }
+
+  // deleting: the request carries the account's email
+  const del = document.getElementById('pf-delete');
+  if (del) del.href = 'mailto:privacy@vcinnovationsgroup.com?subject=' + encodeURIComponent('Delete my AI Project Hub account') + '&body=' + encodeURIComponent(`Please delete my AI Project Hub account (${user.email}) and everything you keep about me.`);
 }
 
 // Buying: a card says where they're going (step 2) while checkout opens, instead of the account page flashing by.
@@ -370,8 +489,8 @@ function showPaid() {
   show(document.getElementById('bm-bill-alert'), 'success', "Thanks! You're on Pro. Download AI Project Hub, open it, and sign in with this account.");
   document.getElementById('acct-billing').style.display = '';
   // the download goes to the top: it's the next thing to do
-  const dl = document.getElementById('acct-dl'), head = document.getElementById('dl'), email = document.getElementById('acct-email');
-  if (dl && head && email) { email.after(head, dl); head.classList.add('paid-head'); dl.classList.add('just-paid'); }
+  const sec = document.getElementById('sec-dl'), top = document.getElementById('acct-top'), dl = document.getElementById('acct-dl');
+  if (sec && top) { top.after(sec); dl?.classList.add('just-paid'); }
 }
 async function confirmPaid(readAcct) {
   const box = document.getElementById('acct-billing');

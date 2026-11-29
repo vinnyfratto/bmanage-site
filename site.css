@@ -497,3 +497,47 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
   .hero.centered .wave { height: 90px; }
   .hero-shot { width: 100%; margin-top: 36px; }
 }
+
+/* ---------- My account (Nov 29): profile, plan, download, devices, sign-in, emails ---------- */
+.acct.acct-wide { max-width: 760px; }
+.acct-top { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.acct-top .acct-sub { margin: 0; }
+.acct-top h1 { margin: 2px 0 4px; }
+.avatar { width: 60px; height: 60px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; letter-spacing: .5px; }
+.acct-nav { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 18px; padding-bottom: 18px; border-bottom: 1px solid #edf0f5; }
+.acct-nav a { font-size: 13.5px; color: var(--ink); background: #f6f8fb; border: 1px solid #e5e9f0; border-radius: 999px; padding: 5px 12px; }
+.acct-nav a:hover { border-color: var(--blue); color: var(--blue); }
+.acct-sec { padding: 22px 0; border-bottom: 1px solid #edf0f5; scroll-margin-top: 20px; }
+.acct-sec:last-child { border-bottom: 0; padding-bottom: 0; }
+.acct-sec .acct-section { margin-top: 0; }
+.acct-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.acct-row + .acct-row { border-top: 1px dashed #edf0f5; }
+.acct-row .lbl { display: block; color: var(--muted); font-size: 13.5px; }
+.acct-row .val { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.acct-row .hint, .acct .hint { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.acct .btn.btn-small { width: auto; margin-top: 0; padding: 7px 14px; font-size: 13.5px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.acct-form { background: #f6f8fb; border: 1px solid #e5e9f0; border-radius: 8px; padding: 16px 16px 14px; margin: 4px 0 10px; }
+.acct-form .field { margin-bottom: 12px; }
+.form-actions { display: flex; gap: 8px; }
+.acct .fine { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
+.acct-sec .acct-facts { margin-bottom: 14px; }
+.acct-sec .acct-pcs { margin: 0; }
+.acct-sec.danger .acct-section { color: #b42318; }
+.acct-sec.danger .btn { margin-top: 12px; }
+/* the two downloads, each with its maker's mark */
+.dl-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.dl-btn { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 8px; background: #0C1930; color: #fff; border: 1.5px solid #0C1930; transition: background .15s, border-color .15s, transform .15s; }
+.dl-btn:hover { background: var(--navy); border-color: var(--navy); transform: translateY(-1px); }
+.dl-btn .os { width: 28px; height: 28px; flex: none; }
+.dl-btn span { display: flex; flex-direction: column; line-height: 1.15; font-size: 18px; font-weight: 700; }
+.dl-btn small { font-size: 12px; font-weight: 500; opacity: .8; }
+.dl-btn.other { background: #fff; color: var(--ink); border-color: #d5dbe5; }
+.dl-btn.other:hover { border-color: var(--blue); color: var(--blue); background: #fff; }
+.acct-dl .dl-meta { margin: 0 0 12px; font-size: 13.5px; }
+@media (max-width: 560px) {
+  .dl-buttons { grid-template-columns: 1fr; }
+  .acct-row { flex-wrap: wrap; }
+  .row-btns { justify-content: flex-start; }
+  .acct-top .avatar { width: 48px; height: 48px; font-size: 18px; }
+}

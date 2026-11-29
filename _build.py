@@ -2,7 +2,7 @@
 # (GitHub Pages skips files starting with "_", so this script isn't published.)
 import io, os
 D = os.path.dirname(os.path.abspath(__file__))
-EMAIL = 'vfratto@vcinnovationsgroup.com'
+EMAIL = 'support@vcinnovationsgroup.com'
 UPDATED = 'November 27, 2026'
 
 # The price list, in one place (docs/02-subscriptions.md in the app repo).
@@ -641,8 +641,8 @@ page('account/reset/index.html', 'Reset your AI Project Hub password', 'Reset th
 ''')
 
 # ---------- account: my account ----------
-page('account/index.html', 'Your AI Project Hub account', 'Your AI Project Hub account: plan, PCs, and sign-in.', f'''
-{BAND}  <main class="acct">
+page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub account: profile, plan and billing, downloads, devices, and sign-in.', f'''
+{BAND}  <main class="acct acct-wide">
   <div class="acct-card" data-bm-page="account">
     <ol class="steps" id="bm-steps" hidden></ol>
     <p id="bm-gate" class="acct-sub">Loading your account...</p>
@@ -654,38 +654,100 @@ page('account/index.html', 'Your AI Project Hub account', 'Your AI Project Hub a
       <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
     </div>
     <div id="bm-account" style="display:none">
-      <span class="kicker">Your account</span>
-      <h1 id="acct-name"></h1>
-      <p class="acct-sub" id="acct-email"></p>
-      <h2 class="acct-section">Plan</h2>
-      <dl class="acct-facts">
-        <dt>Plan</dt><dd id="acct-plan"></dd>
-        <dt>Status</dt><dd id="acct-status"></dd>
-        <dt id="acct-renew-row">Renews</dt><dd id="acct-renew"></dd>
-        <dt id="acct-refund-row">Full refund</dt><dd id="acct-refund"></dd>
-        <dt>Devices</dt><dd id="acct-devices"></dd>
-      </dl>
-      <ul class="acct-pcs" id="acct-pcs"></ul>
-      <div class="acct-billing" id="acct-billing" style="display:none">
-        <div id="bm-bill-alert" class="alert" role="status" aria-live="polite"></div>
-        <p class="acct-sub" id="acct-bill-text"></p>
-        <button type="button" class="btn btn-primary" id="bm-buy" style="display:none">Get Pro</button>
-        <button type="button" class="btn btn-ghost" id="bm-manage" style="display:none">Manage billing</button>
+      <div class="acct-top" id="acct-top">
+        <span class="avatar" id="acct-avatar" aria-hidden="true"></span>
+        <div><span class="kicker">My account</span><h1 id="acct-name"></h1><p class="acct-sub" id="acct-email"></p></div>
       </div>
-      <h2 class="acct-section" id="dl">Download AI Project Hub</h2>
-      <div class="acct-dl" id="acct-dl">
-        <a class="btn btn-primary" id="dl-main" href="#">Download</a>
-        <p class="acct-sub dl-meta" id="dl-meta"></p>
-        <p class="dl-other" id="dl-other"></p>
-        <div class="acct-note" id="dl-note"></div>
-      </div>
-      <h2 class="acct-section">Sign-in</h2>
-      <dl class="acct-facts">
-        <dt>Signs in with</dt><dd id="acct-provider"></dd>
-        <dt>Member since</dt><dd id="acct-since"></dd>
-      </dl>
-      <div class="acct-note" style="margin-bottom:22px"><b>No free trial.</b> Cancel within {REFUND_DAYS} days of making your account for a full refund. Payments are handled by Stripe; we never see or keep your card.</div>
-      <button type="button" class="btn btn-ghost" id="bm-signout">Sign out</button>
+      <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a></nav>
+      <div id="acct-alert" class="alert" role="status" aria-live="polite"></div>
+
+      <section class="acct-sec" id="sec-profile">
+        <h2 class="acct-section">Profile</h2>
+        <div class="acct-row">
+          <div><span class="lbl">Name</span><span class="val" id="pf-name"></span></div>
+          <button type="button" class="btn btn-ghost btn-small" id="pf-name-edit">Edit</button>
+        </div>
+        <form class="acct-form" id="pf-name-form" hidden novalidate>
+          <div class="field"><label for="pf-name-in">Your name</label><input id="pf-name-in" name="name" type="text" autocomplete="name" maxlength="120" required /></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary btn-small">Save</button><button type="button" class="btn btn-ghost btn-small" data-cancel>Cancel</button></div>
+        </form>
+        <div class="acct-row">
+          <div><span class="lbl">Email</span><span class="val" id="pf-email"></span><small class="hint" id="pf-email-hint"></small></div>
+          <button type="button" class="btn btn-ghost btn-small" id="pf-email-edit">Change</button>
+        </div>
+        <form class="acct-form" id="pf-email-form" hidden novalidate>
+          <div class="field"><label for="pf-email-in">New email</label><input id="pf-email-in" name="email" type="email" autocomplete="email" required /></div>
+          <p class="hint">We'll send a link to the new address. Your email changes once you open it.</p>
+          <div class="form-actions"><button type="submit" class="btn btn-primary btn-small">Send the link</button><button type="button" class="btn btn-ghost btn-small" data-cancel>Cancel</button></div>
+        </form>
+        <div class="acct-row"><div><span class="lbl">Member since</span><span class="val" id="acct-since"></span></div></div>
+      </section>
+
+      <section class="acct-sec" id="sec-plan">
+        <h2 class="acct-section">Plan and billing</h2>
+        <dl class="acct-facts">
+          <dt>Plan</dt><dd id="acct-plan"></dd>
+          <dt>Status</dt><dd id="acct-status"></dd>
+          <dt id="acct-renew-row">Renews</dt><dd id="acct-renew"></dd>
+          <dt id="acct-refund-row">Full refund</dt><dd id="acct-refund"></dd>
+        </dl>
+        <div class="acct-billing" id="acct-billing" style="display:none">
+          <div id="bm-bill-alert" class="alert" role="status" aria-live="polite"></div>
+          <p class="acct-sub" id="acct-bill-text"></p>
+          <button type="button" class="btn btn-primary" id="bm-buy" style="display:none">Get Pro</button>
+          <button type="button" class="btn btn-ghost" id="bm-manage" style="display:none">Manage billing</button>
+        </div>
+        <p class="fine">Manage billing opens Stripe, where you can change your card, get receipts, or cancel. Cancel within {REFUND_DAYS} days of making your account for a full refund. We never see or keep your card.</p>
+      </section>
+
+      <section class="acct-sec" id="sec-dl">
+        <h2 class="acct-section" id="dl">Download AI Project Hub</h2>
+        <div class="acct-dl" id="acct-dl">
+          <div class="dl-buttons" id="dl-buttons">
+            <a class="dl-btn" id="dl-win" href="#"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.6v8.6H3zM12.4 3H21v8.6h-8.6zM3 12.4h8.6V21H3zM12.4 12.4H21V21h-8.6z"/></svg><span><small>Download for</small>Windows</span></a>
+            <a class="dl-btn" id="dl-mac" href="#"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.73c-.02-2.35 1.92-3.48 2-3.54-1.09-1.6-2.79-1.82-3.39-1.84-1.44-.15-2.82.85-3.55.85-.74 0-1.86-.83-3.06-.81-1.57.02-3.02.92-3.83 2.33-1.64 2.84-.42 7.04 1.17 9.35.78 1.13 1.7 2.39 2.91 2.35 1.17-.05 1.61-.75 3.02-.75 1.41 0 1.81.75 3.04.73 1.26-.02 2.05-1.15 2.82-2.28.89-1.3 1.25-2.57 1.27-2.63-.03-.01-2.43-.93-2.45-3.71zM14.07 5.83c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.6.69-1.12 1.79-.98 2.85 1.04.08 2.1-.53 2.74-1.31z"/></svg><span><small>Download for</small>Mac</span></a>
+          </div>
+          <p class="acct-sub dl-meta" id="dl-meta"></p>
+          <div class="acct-note" id="dl-note"></div>
+        </div>
+      </section>
+
+      <section class="acct-sec" id="sec-devices">
+        <h2 class="acct-section">Devices</h2>
+        <p class="acct-sub"><span id="acct-devices"></span>. Sign in to the app on a computer and it shows here. Remove one you no longer use to free its place.</p>
+        <ul class="acct-pcs" id="acct-pcs"></ul>
+      </section>
+
+      <section class="acct-sec" id="sec-security">
+        <h2 class="acct-section">Sign-in and security</h2>
+        <div class="acct-row"><div><span class="lbl">Signs in with</span><span class="val" id="acct-provider"></span></div></div>
+        <div class="acct-row">
+          <div><span class="lbl">Password</span><span class="val" id="pw-val"></span></div>
+          <button type="button" class="btn btn-ghost btn-small" id="pw-edit">Change</button>
+        </div>
+        <form class="acct-form" id="pw-form" hidden novalidate>
+          <div class="field"><label for="pw-new">New password <span class="hint">(min. 8 characters)</span></label>
+            <div class="pw-field"><input id="pw-new" type="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw-toggle" aria-label="Show password"></button></div></div>
+          <div class="field"><label for="pw-again">Type it again</label><input id="pw-again" type="password" autocomplete="new-password" minlength="8" required /></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary btn-small">Save password</button><button type="button" class="btn btn-ghost btn-small" data-cancel>Cancel</button></div>
+        </form>
+        <div class="acct-row">
+          <div><span class="lbl">Signed in</span><span class="val">On this browser</span><small class="hint">Sign out everywhere also signs out every other browser where you used this account on the website.</small></div>
+          <div class="row-btns"><button type="button" class="btn btn-ghost btn-small" id="bm-signout">Sign out</button><button type="button" class="btn btn-ghost btn-small" id="bm-signout-all">Sign out everywhere</button></div>
+        </div>
+      </section>
+
+      <section class="acct-sec" id="sec-email">
+        <h2 class="acct-section">Emails</h2>
+        <label class="agree"><input type="checkbox" id="pf-news" /><span>Send me AI Project Hub news and product updates. <small class="hint" id="pf-news-state"></small></span></label>
+        <p class="fine">We always send emails about your account, like sign-in links, receipts, and security notices.</p>
+      </section>
+
+      <section class="acct-sec danger" id="sec-delete">
+        <h2 class="acct-section">Delete your account</h2>
+        <p class="fine">We delete your account and everything we keep about you within 30 days. Your projects, threads, and bots stay on your computers. If you have Pro, cancel it in Manage billing first so you aren't charged again.</p>
+        <a class="btn btn-ghost btn-small" id="pf-delete" href="mailto:privacy@vcinnovationsgroup.com?subject=Delete%20my%20AI%20Project%20Hub%20account">Ask us to delete my account</a>
+      </section>
     </div>
   </div>
   </main>
