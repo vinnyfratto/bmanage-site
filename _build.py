@@ -109,10 +109,16 @@ OAUTH = f'''    <div class="oauth">
 
 
 # ---------- the new design's shell (Nov 28): ticker, header over a dark band, footer. Styles: /site.css ----------
+import time
+BUILD = time.strftime('%Y%m%d%H%M')
+
+
 def new_head(title, desc, robots=''):
     h = head(title, desc, robots)
     h = h.replace('family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400', 'family=Heebo:wght@400;500;600;700;800')
-    return h.replace('href="/style.css"', 'href="/site.css"')
+    # a new build changes the address, so browsers fetch the new styles and script instead of an old saved copy
+    h = h.replace('href="/style.css"', f'href="/site.css?v={BUILD}"')
+    return h.replace('src="/assets/bm-auth.js"', f'src="/assets/bm-auth.js?v={BUILD}"')
 
 
 def ticker():
