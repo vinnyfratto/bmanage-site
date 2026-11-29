@@ -15,7 +15,7 @@ const SITE = window.location.origin;
 const DL_REPO = 'vinnyfratto/ai-project-hub-downloads';
 const DL = {
   win: { name: 'Windows', file: 'AI-Project-Hub-Setup.exe', note: '<b>First time?</b> Windows may say it protected your PC (the installer isn\'t signed yet): click <b>More info</b>, then <b>Run anyway</b>. It installs for you only and opens by itself.' },
-  mac: { name: 'Mac', file: 'AI-Project-Hub.dmg', note: '<b>First time?</b> Open the download, drag AI Project Hub to Applications, and open it. It\'s signed and checked by Apple, so it opens with no warning.One app for Apple silicon and Intel Macs.' },
+  mac: { name: 'Mac', file: 'AI-Project-Hub.dmg', note: '<b>First time?</b> Open the download, drag AI Project Hub to Applications, and open it. It\'s signed and checked by Apple, so it opens with no warning. One app for Apple silicon and Intel Macs.' },
 };
 const dlUrl = (k) => `https://github.com/${DL_REPO}/releases/latest/download/${DL[k].file}`;
 /** this computer: 'mac', 'win', or '' (a phone, a tablet, Linux) */

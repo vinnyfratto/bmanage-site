@@ -221,7 +221,7 @@ PLANS = '''
         <p class="sub">Regularly $39/year. Holiday price for sign-ups through January 31, 2027.</p>
         <ul>
           <li>Shared brain, groups, bots, and all your Claude work in one window</li>
-          <li>Use it on up to 2 devices, kept in sync</li>
+          <li>Use it on up to two devices, kept in sync</li>
           <li>Share threads, projects, and groups with people you invite; no business Claude account needed</li>
         </ul>
         <a class="btn btn-blue" href="/account/signup/?plan=pro">Create your account</a>
@@ -308,7 +308,7 @@ FAQ = [
     ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
     ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
     ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a full refund."),
-    ('What are the 2 devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
+    ('What are the two devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
     ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
     ('Is there a Mac version?', 'Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Once you subscribe, your account page offers the download for your computer.'),
     ('Where does my data live?', 'On your computer. Projects, threads, groups, brains, bots, and reports stay there. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.'),
@@ -350,6 +350,7 @@ page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is 
 # From "20261128-VC_Innovations_Group_Privacy_Statement.docx" (Vinny, Nov 28). Keep it word for word with that document.
 PRIVACY_EMAIL = 'privacy@vcinnovationsgroup.com'
 PRIVACY_DATE = 'November 28, 2026'
+LEGAL_UPDATED = 'November 29, 2026'  # Mac added to the product notices
 PM = f'<a href="mailto:{PRIVACY_EMAIL}">{PRIVACY_EMAIL}</a>'
 
 
@@ -382,7 +383,7 @@ SHARE = ptable(['Recipient', 'What We Share', 'Why'], [
 ])
 
 page('privacy.html', 'Privacy Statement · AI Project Hub', 'How VC Innovations Group, LLC collects, uses, discloses, and protects personal information for AI Project Hub and its other applications.', f'''
-{page_hero('VC Innovations Group, LLC', 'Privacy Statement', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + PRIVACY_DATE + ' · Last Updated: ' + PRIVACY_DATE + '</p>')}
+{page_hero('VC Innovations Group, LLC', 'Privacy Statement', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + PRIVACY_DATE + ' · Last Updated: ' + LEGAL_UPDATED + '</p>')}
   <section class="legal">
     <div class="wrap">
       <div class="prose">
@@ -537,7 +538,7 @@ page('privacy.html', 'Privacy Statement · AI Project Hub', 'How VC Innovations 
         <p class="meta">Effective Date: {PRIVACY_DATE}</p>
         <p>This Product Notice supplements the VC Innovations Group, LLC Privacy Statement for AI Project Hub. Terms defined in the Privacy Statement have the same meaning here. Where this notice and the Privacy Statement conflict, this notice controls for AI Project Hub.</p>
         <h3>A.1 About AI Project Hub</h3>
-        <p>AI Project Hub is a Windows desktop app for people and companies who build with Claude Code. It organizes Claude Code threads, claude.ai chats, bots, and files into project groups, and lets you work on the same projects from more than one device. It is available on a Pro plan for individuals and an Enterprise plan for companies, and is offered worldwide.</p>
+        <p>AI Project Hub is a desktop app for Windows and Mac, for people and companies who build with Claude Code. It organizes Claude Code threads, claude.ai chats, bots, and files into project groups, and lets you work on the same projects from more than one device. It is available on a Pro plan for individuals and an Enterprise plan for companies, and is offered worldwide.</p>
         <h3>A.2 What Stays on Your Devices</h3>
         <p>AI Project Hub is designed so that your work stays with you. Your projects and code, bots and their runs and reports, Claude threads, and Claude account stay on your own computer. On the Enterprise plan, threads are kept on a server that your company runs. We do not receive or store this content.</p>
         <p>When you use AI Project Hub from a second device, messages between your devices pass through our relay server encrypted end to end, so we cannot read them. The relay delivers messages and does not store their content. Like our other servers, it keeps connection and security logs, such as IP addresses, device identifiers, and connection times, as described in Section 4 of the Privacy Statement.</p>
@@ -559,7 +560,7 @@ page('privacy.html', 'Privacy Statement · AI Project Hub', 'How VC Innovations 
 # ---------- terms ----------
 # The Terms of Service (Nov 29): _terms.html, made from VC_Innovations_Group_Terms_of_Service_DRAFT_v2_20261129.docx.
 TERMS_DATE = 'November 28, 2026'
-page('terms.html', 'Terms of Service · AI Project Hub', 'The Terms of Service for AI Project Hub and the other applications of VC Innovations Group, LLC.', page_hero('VC Innovations Group, LLC', 'Terms of Service', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + TERMS_DATE + ' · Last Updated: ' + TERMS_DATE + '</p>') + '''
+page('terms.html', 'Terms of Service · AI Project Hub', 'The Terms of Service for AI Project Hub and the other applications of VC Innovations Group, LLC.', page_hero('VC Innovations Group, LLC', 'Terms of Service', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + TERMS_DATE + ' · Last Updated: ' + LEGAL_UPDATED + '</p>') + '''
   <section class="legal">
     <div class="wrap">
       <div class="prose">
