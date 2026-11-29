@@ -317,7 +317,7 @@ FAQ = [
 ]
 FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))
 
-page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with every tool on 2 devices. Enterprise adds a dedicated server for your company.',
+page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with every tool on up to two devices, Windows or Mac. Enterprise adds a dedicated server for your company.',
      page_hero('Pricing', 'Two plans. Every tool in both.',
                'Pro is for one person, on up to two devices like a desktop and a laptop. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
                PLANS) + f'''
