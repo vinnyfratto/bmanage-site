@@ -68,7 +68,7 @@ FOOTER = f'''  <footer>
           <a class="brand" href="/" aria-label="AI Project Hub, home">
             <img class="logo" src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" />
           </a>
-          <a class="by" href="https://vcinnovationsgroup.com/">by VC Innovations Group</a>
+          <a class="by" href="https://vcinnovationsgroup.com/">by VC Innovations Group, LLC</a>
         </div>
         <div class="foot-links">
           <div class="foot-col">
@@ -77,8 +77,8 @@ FOOTER = f'''  <footer>
             <a href="/#features">Features</a>
             <a href="/pricing/">Pricing</a>
             <a href="/account/">Your account</a>
-            <a href="/privacy.html">Privacy policy</a>
-            <a href="/terms.html">Terms of service</a>
+            <a href="/privacy.html">Privacy Statement</a>
+            <a href="/terms.html">Terms of Service</a>
           </div>
           <div class="foot-col">
             <h4>Studio</h4>
@@ -91,7 +91,7 @@ FOOTER = f'''  <footer>
         </div>
       </div>
       <div class="foot-bottom">
-        <span>© 2026 VC Innovations Group. All rights reserved.</span>
+        <span>© 2026 VC Innovations Group, LLC. All rights reserved.</span>
         <span>AI Project Hub · under development</span>
       </div>
     </div>
@@ -173,12 +173,12 @@ NEW_FOOTER = f'''
   {WASH.format('left:-200px;top:-120px')}
   <div class="wrap">
     <div class="f-grid">
-      <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A Windows app for Claude, by VC Innovations Group.</p></div>
+      <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A desktop app for Claude, by VC Innovations Group, LLC.</p></div>
       <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
-      <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a></div>
+      <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy Statement</a><a href="/terms.html">Terms of Service</a></div>
       <div><h4>Contact</h4><a href="mailto:{EMAIL}?subject=AI%20Project%20Hub%20question">Have questions? Email us</a></div>
     </div>
-    <div class="f-bottom"><span>&copy; 2026 VC Innovations Group. All rights reserved.</span><span>AI Project Hub</span></div>
+    <div class="f-bottom"><span>&copy; 2026 VC Innovations Group, LLC. All rights reserved.</span><span>AI Project Hub</span></div>
     <p class="legal-line">Not affiliated with Anthropic. Claude is a trademark of Anthropic, PBC.</p>
   </div>
 </footer>
@@ -252,14 +252,15 @@ COMPARE = [
     ('Organize and share', None),
     ('Groups: projects, threads, bots, and files by client or task', (YES, YES)),
     ('Group brains: shared background for every run and reply', (YES, YES)),
-    ('Teams: invite people by email, see who is online', (YES, YES)),
+    ('Share threads, projects, and groups with people you invite', (YES, YES)),
     ('Your company', None),
     ('A dedicated server that hosts your threads, always available', (NO, YES)),
     ('Groups across departments, teams, or the whole company', (NO, YES)),
     ('Shared company, department, and team knowledge in linked threads, projects, and bots', (NO, YES)),
-    ('Seats assigned by email, invoices', (NO, YES)),
+    ('Admin controls, onboarding help, and priority support', (NO, YES)),
+    ('Invoice billing', (NO, YES)),
     ('Devices', None),
-    ('Devices included', ('2: main and remote', 'Per seat')),
+    ('Devices included', ('Up to 2', 'Up to 2 per seat')),
 ]
 
 
@@ -289,7 +290,7 @@ for k, v in {'SALE': PRO_SALE, 'YEAR': PRO_YEAR, 'ENDS_NB': SALE_ENDS.replace(' 
     HOME = HOME.replace('{{' + k + '}}', str(v))
 assert '{{' not in HOME
 page('index.html', 'AI Project Hub · A shared brain for your Claude projects, on two machines',
-     f'AI Project Hub is a Windows app for Claude Code. Link projects in groups so Code threads and claude.ai chats feed one shared brain, work on the same code from your desktop or laptop, and build bots by drawing them. Pro is ${PRO_SALE} for your first year through {SALE_ENDS}.',
+     f'AI Project Hub is a desktop app for Claude Code, on Windows and Mac. Link projects in groups so Code threads and claude.ai chats feed one shared brain, work on the same code from your desktop or laptop, and build bots by drawing them. Pro is ${PRO_SALE} for your first year through {SALE_ENDS}.',
      HOME, 'home')
 
 # ---------- pricing ----------
@@ -297,14 +298,14 @@ PROMO_BAND = HOME[HOME.index('<section class="promo">'):HOME.index('</section>',
 
 # The questions, from the reviewed mockup (Nov 29).
 FAQ = [
-    ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your PC under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
+    ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your computer under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
     ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
     ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
     ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a full refund."),
     ('What are the 2 devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
-    ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your PC, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
-    ('Is there a Mac version?', 'Not yet. AI Project Hub is for Windows 10 and 11.'),
-    ('Where does my data live?', 'On your PC. Projects, threads, groups, brains, bots, and reports stay on your computer. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.'),
+    ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
+    ('Is there a Mac version?', 'Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Once you subscribe, your account page offers the download for your computer.'),
+    ('Where does my data live?', 'On your computer. Projects, threads, groups, brains, bots, and reports stay there. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.'),
     ('What if my desktop is off?', "Your laptop can't reach it until it's back on, since your work and Claude Code run on the desktop. Scheduled bots run whenever the desktop is on, even with AI Project Hub closed, and a missed run starts when it's back."),
     ('Can I share threads with someone else?', 'Yes. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan.'),
 ]
@@ -312,7 +313,7 @@ FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</s
 
 page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with every tool on 2 devices. Enterprise adds a dedicated server for your company.',
      page_hero('Pricing', 'Two plans. Every tool in both.',
-               'Pro is for one person on a main PC and a laptop. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
+               'Pro is for one person, on up to two devices like a desktop and a laptop. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
                PLANS) + f'''
 <section class="plain" id="compare">
   <div class="wrap">
@@ -374,12 +375,12 @@ SHARE = ptable(['Recipient', 'What We Share', 'Why'], [
     ('Legal and safety authorities', 'Information as required to comply with law, enforce our terms, or protect rights and safety', 'Legal compliance and protection of users, the public, and the Company'),
 ])
 
-page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations Group LLC collects, uses, discloses, and protects personal information for AI Project Hub and its other applications.', f'''
-{page_hero('VC Innovations Group LLC', 'Privacy statement', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group LLC<br />Effective Date: ' + PRIVACY_DATE + ' · Last Updated: ' + PRIVACY_DATE + '</p>')}
+page('privacy.html', 'Privacy Statement · AI Project Hub', 'How VC Innovations Group, LLC collects, uses, discloses, and protects personal information for AI Project Hub and its other applications.', f'''
+{page_hero('VC Innovations Group, LLC', 'Privacy Statement', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + PRIVACY_DATE + ' · Last Updated: ' + PRIVACY_DATE + '</p>')}
   <section class="legal">
     <div class="wrap">
       <div class="prose">
-        <p>VC Innovations Group LLC, a Texas limited liability company ("VC Innovations Group," "Company," "we," "us," or "our"), builds and operates software applications, websites, and related services, including AI Project Hub. Each application is a "Product," and our Products together with our websites, support, and communications are the "Services." This Privacy Statement explains how we collect, use, disclose, and protect personal information in connection with the Services, and describes the choices and rights available to you.</p>
+        <p>VC Innovations Group, LLC, a Texas limited liability company ("VC Innovations Group, LLC," "Company," "we," "us," or "our"), builds and operates software applications, websites, and related services, including AI Project Hub. Each application is a "Product," and our Products together with our websites, support, and communications are the "Services." This Privacy Statement explains how we collect, use, disclose, and protect personal information in connection with the Services, and describes the choices and rights available to you.</p>
         <p>Our Products are built mainly for businesses and entrepreneurs, though individuals can use them too. The person or organization that signs up for a Product and agrees to its terms is our "Customer." That can be a company, or it can be you, if you sign up on your own. The people a Customer allows to use the Services, such as its employees, contractors, or collaborators, are "Authorized Users." Files, prompts, and other material that Customers and Authorized Users put into the Services, along with what the Services produce from it, are "Customer Content." We handle Customer Content differently from other information, as Section 3 explains.</p>
         <p>This Privacy Statement applies to every Product that links to it. A Product may also have a Product Notice that adds details specific to that Product (see Section 2). Some Products, such as WhereTo Trips, have their own standalone privacy statement, which applies to that Product instead of this one.</p>
         <p>The Services are available worldwide, unless a Product Notice says otherwise. We are based in the United States, and this Privacy Statement is written to meet U.S. federal and state requirements, including the California Consumer Privacy Act ("CCPA"), as amended by the California Privacy Rights Act ("CPRA"), and similar state laws, as well as the EU General Data Protection Regulation ("GDPR"), the UK GDPR, and the Swiss Federal Act on Data Protection. Section 12.4 describes additional rights for individuals outside the United States.</p>
@@ -460,7 +461,7 @@ page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations 
       </div>
       {SHARE}
       <div class="prose">
-        <p>We may also disclose information if required by law, subpoena, or other legal process, if we believe in good faith that disclosure is necessary to protect the rights, property, or safety of VC Innovations Group, our users, or the public, or in connection with a merger, acquisition, financing, or sale of company assets, subject to standard confidentiality protections.</p>
+        <p>We may also disclose information if required by law, subpoena, or other legal process, if we believe in good faith that disclosure is necessary to protect the rights, property, or safety of VC Innovations Group, LLC, our users, or the public, or in connection with a merger, acquisition, financing, or sale of company assets, subject to standard confidentiality protections.</p>
         <p>We do not sell personal information, and we do not share personal information for cross-context behavioral advertising.</p>
         <p>We maintain a current list of the sub-processors that may process Customer Content, available on request at {PM}, and we notify Customers of new sub-processors as the Customer Agreement requires.</p>
 
@@ -505,7 +506,7 @@ page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations 
         </ul>
         <p>We will verify your identity before processing a deletion request (typically by confirming the request comes from the email address associated with your account) and will complete verified requests within the timeframe required by applicable law, generally within 45 days, which may be extended where the law permits. We will let you know if any information must be kept and why.</p>
         <h3>12.4 Individuals Outside the United States</h3>
-        <p><b>European Economic Area, United Kingdom, and Switzerland.</b> For personal information we control, VC Innovations Group LLC is the controller. We rely on the following legal bases:</p>
+        <p><b>European Economic Area, United Kingdom, and Switzerland.</b> For personal information we control, VC Innovations Group, LLC is the controller. We rely on the following legal bases:</p>
         <ul>
           <li><b>Contract:</b> to create and run your account and provide the Services you or your organization signed up for.</li>
           <li><b>Legitimate interests:</b> to secure, troubleshoot, and improve the Services (including by keeping connection and security logs such as IP addresses), prevent fraud and abuse, and market our Products to business contacts, where those interests are not overridden by your rights.</li>
@@ -524,11 +525,11 @@ page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations 
 
         <h2 id="s15">15. Contact Us</h2>
         <p>If you have questions, concerns, or requests about this Privacy Statement or our data practices, please contact us at:</p>
-        <p><b>VC Innovations Group LLC</b><br />Attn: Privacy Department<br />Email: {PM}<br />Mailing Address: 518 Benedict Ct, San Antonio, TX 78258, USA</p>
+        <p><b>VC Innovations Group, LLC</b><br />Attn: Privacy Department<br />Email: {PM}<br />Mailing Address: 518 Benedict Ct, San Antonio, TX 78258, USA</p>
 
         <h2 id="appendix-a">Appendix A: AI Project Hub Product Notice</h2>
         <p class="meta">Effective Date: {PRIVACY_DATE}</p>
-        <p>This Product Notice supplements the VC Innovations Group LLC Privacy Statement for AI Project Hub. Terms defined in the Privacy Statement have the same meaning here. Where this notice and the Privacy Statement conflict, this notice controls for AI Project Hub.</p>
+        <p>This Product Notice supplements the VC Innovations Group, LLC Privacy Statement for AI Project Hub. Terms defined in the Privacy Statement have the same meaning here. Where this notice and the Privacy Statement conflict, this notice controls for AI Project Hub.</p>
         <h3>A.1 About AI Project Hub</h3>
         <p>AI Project Hub is a Windows desktop app for people and companies who build with Claude Code. It organizes Claude Code threads, claude.ai chats, bots, and files into project groups, and lets you work on the same projects from more than one device. It is available on a Pro plan for individuals and an Enterprise plan for companies, and is offered worldwide.</p>
         <h3>A.2 What Stays on Your Devices</h3>
@@ -552,7 +553,7 @@ page('privacy.html', 'Privacy statement · AI Project Hub', 'How VC Innovations 
 # ---------- terms ----------
 # The Terms of Service (Nov 29): _terms.html, made from VC_Innovations_Group_Terms_of_Service_DRAFT_v2_20261129.docx.
 TERMS_DATE = 'November 28, 2026'
-page('terms.html', 'Terms of Service · AI Project Hub', 'The Terms of Service for AI Project Hub and the other applications of VC Innovations Group LLC.', page_hero('VC Innovations Group LLC', 'Terms of Service', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group LLC<br />Effective Date: ' + TERMS_DATE + ' · Last Updated: ' + TERMS_DATE + '</p>') + '''
+page('terms.html', 'Terms of Service · AI Project Hub', 'The Terms of Service for AI Project Hub and the other applications of VC Innovations Group, LLC.', page_hero('VC Innovations Group, LLC', 'Terms of Service', extra='<p class="meta">Applies to AI Project Hub and other applications operated by VC Innovations Group, LLC<br />Effective Date: ' + TERMS_DATE + ' · Last Updated: ' + TERMS_DATE + '</p>') + '''
   <section class="legal">
     <div class="wrap">
       <div class="prose">
@@ -582,7 +583,7 @@ page('account/signup/index.html', 'Create your AI Project Hub account', 'Create 
       <label class="agree"><input type="checkbox" name="marketing_opt_in" /><span>Send me AI Project Hub news and product updates by email. (optional)</span></label>
       <button type="submit" class="btn btn-primary" id="su-submit">Create account</button>
     </form>
-    <p class="fine">By continuing, you agree to the <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
+    <p class="fine">By continuing, you agree to the <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Statement</a>.</p>
     </div>
     <div class="inbox" id="su-inbox" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
@@ -662,7 +663,7 @@ page('account/index.html', 'Your AI Project Hub account', 'Your AI Project Hub a
         <dt>Status</dt><dd id="acct-status"></dd>
         <dt id="acct-renew-row">Renews</dt><dd id="acct-renew"></dd>
         <dt id="acct-refund-row">Full refund</dt><dd id="acct-refund"></dd>
-        <dt>PCs</dt><dd id="acct-devices"></dd>
+        <dt>Devices</dt><dd id="acct-devices"></dd>
       </dl>
       <ul class="acct-pcs" id="acct-pcs"></ul>
       <div class="acct-billing" id="acct-billing" style="display:none">

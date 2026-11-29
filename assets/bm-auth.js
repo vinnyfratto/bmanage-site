@@ -252,8 +252,8 @@ function drawDevices(e) {
   const d = e.devices || { used: 0, max: 1, list: [] };
   setText('acct-devices', `${d.used} of ${d.max} in use`);
   const box = document.getElementById('acct-pcs'); if (!box) return;
-  box.innerHTML = (d.list || []).map((x) => `<li><span><b>${esc(x.name || 'A PC')}</b><small>${esc([x.version && 'AI Project Hub ' + x.version, x.last && 'last seen ' + fmtDate(x.last)].filter(Boolean).join(', '))}</small></span><button type="button" class="btn btn-ghost btn-small" data-pc="${esc(x.id)}">Remove</button></li>`).join('')
-    || '<li class="none">No PCs yet. Sign in to the AI Project Hub app and it appears here.</li>';
+  box.innerHTML = (d.list || []).map((x) => `<li><span><b>${esc(x.name || 'A device')}</b><small>${esc([x.version && 'AI Project Hub ' + x.version, x.last && 'last seen ' + fmtDate(x.last)].filter(Boolean).join(', '))}</small></span><button type="button" class="btn btn-ghost btn-small" data-pc="${esc(x.id)}">Remove</button></li>`).join('')
+    || '<li class="none">No devices yet. Sign in to the AI Project Hub app and it appears here.</li>';
 }
 // ---------- billing (Stripe, through the server's billing-checkout and billing-portal functions) ----------
 // Prices: the site's _build.py and supabase/functions/_shared/billing.ts in the app repo say the same.
@@ -275,8 +275,8 @@ function drawBilling(ent, acct) {
   const holiday = Date.now() < HOLIDAY_ENDS;
   if (free) {
     setText('acct-bill-text', holiday
-      ? 'Get Pro for $29 for your first year (holiday price through January 31), then $39 a year. Every tool, on your main PC and a remote one.'
-      : 'Get Pro for $39 a year. Every tool, on your main PC and a remote one.');
+      ? 'Get Pro for $29 for your first year (holiday price through January 31), then $39 a year. Every tool, on up to two devices.'
+      : 'Get Pro for $39 a year. Every tool, on up to two devices.');
   } else if (stripe) {
     setText('acct-bill-text', 'Cancel, change your card, or get receipts.');
   } else {
