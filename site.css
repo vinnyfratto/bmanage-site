@@ -34,6 +34,17 @@ h1, h2, h3 { font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } .topbar { text-align: center; } .ticker > span:not(:first-child) { display: none; } .ticker > span::after { display: none; } }
 
+/* the offer bar and the header stay at the top while the page scrolls. The bar's box is only the offer strip's
+   height, so the header still lies over the dark band at the top of each page, and gets a background once it moves */
+.sitebar { position: sticky; top: 0; z-index: 60; }
+.sitebar header { transition: background-color .2s, box-shadow .2s; }
+.sitebar.scrolled header { background: var(--bg1); box-shadow: 0 4px 12px rgba(2,11,26,0.28); }
+.sitebar .nav { transition: height .2s; }
+.sitebar.scrolled .nav { height: 64px; }
+.sitebar.scrolled .mnav { top: 62px; }
+/* a link to a place on the page lands below the bar */
+html { scroll-padding-top: 108px; }
+
 /* header, over the hero */
 header { position: absolute; left: 0; right: 0; z-index: 10; }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 78px; }
@@ -226,7 +237,6 @@ button.btn { font-family: inherit; cursor: pointer; border: 0; }
 button.btn-ghost, .btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid #d5dbe5; }
 .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
 .btn[disabled] { opacity: .6; cursor: not-allowed; }
-#features, #faq, #pricing, #compare { scroll-margin-top: 20px; }
 
 /* the band at the top of every other page: the home hero's colors and wave, shorter */
 .page-hero { position: relative; overflow: hidden; color: #fff; text-align: center; padding: 150px 0 170px;
@@ -258,6 +268,8 @@ button.btn-ghost, .btn-ghost { background: #fff; color: var(--ink); border: 1.5p
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
 .compare .yes { color: #16a34a; font-weight: 700; font-size: 17px; }
 .compare .no { color: #b8c0cc; }
+.compare-3 { min-width: 640px; }
+.compare-3 td { width: 17%; }
 .faq a { color: var(--blue2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* privacy and terms */
@@ -432,14 +444,56 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .person b { display: block; font-size: 15px; } .person small { color: var(--muted); font-size: 12.5px; }
 .person em { font-style: normal; font-size: 12px; color: #16a34a; font-weight: 600; }
 
-/* three plans */
+/* three plans: Free, Pro, Enterprise */
 .plans.three { grid-template-columns: repeat(3, 1fr); max-width: 1140px; }
+.plans.three .plan { padding-left: 28px; padding-right: 28px; }
+.plans.three .plan ul { align-content: start; }
+.plan li.not { color: var(--soft); }
+.plan li.not::before { top: 10px; width: 10px; height: 0; border: 0; border-top: 2px solid #6b7a93; transform: none; }
+/* the add-on on the Pro card, and on My account */
+.addon { border: 1px solid rgba(0,194,255,0.35); background: rgba(30,135,255,0.1); border-radius: 8px; padding: 12px 14px; margin: -10px 0 18px; display: grid; gap: 8px; }
+.addon .addon-h { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #fff; font-size: 14.5px; margin: 0; }
+.addon .addon-h span { color: var(--blue2); font-weight: 600; }
+.addon small { color: var(--soft); font-size: 12.5px; line-height: 1.5; }
+.acct .addon { margin: 14px 0; background: #f6f8fb; border-color: #d5dbe5; text-align: left; }
+.acct .addon small, .acct .addon p { color: #4b5563; font-size: 13.5px; }
+.acct .addon .addon-h { color: var(--ink); font-size: 14.5px; }
+.acct .addon .addon-h span { color: var(--navy); }
+.acct .addon .btn { justify-self: start; }
+
+/* Device Qty: - [2] + */
+.qty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; text-align: left; margin: 0 0 16px; }
+.qty[hidden] { display: none; }
+.qty label { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+.qty-ctl { display: inline-flex; border: 1.5px solid #c5cddb; border-radius: 8px; overflow: hidden; background: #fff; }
+.qty-ctl:focus-within { border-color: var(--navy); }
+.qty-ctl button { width: 38px; height: 38px; border: 0; background: #f1f4f9; color: var(--ink); font-family: inherit; font-size: 19px; font-weight: 600; line-height: 1; cursor: pointer; }
+.qty-ctl button:hover:not(:disabled) { background: #e3e9f3; }
+.qty-ctl button:disabled { color: #b6bfcd; cursor: default; }
+.qty-ctl input { width: 52px; height: 38px; border: 0; border-left: 1.5px solid #c5cddb; border-right: 1.5px solid #c5cddb; border-radius: 0; margin: 0; padding: 0; text-align: center; font-family: inherit; font-size: 16px; font-weight: 600; background: #fff; color: var(--ink); }
+.qty-note { font-size: 13.5px; color: #4b5563; }
+.acct .addon .qty { margin: 0; }
+#ho-choose { display: grid; justify-items: center; gap: 4px; margin-top: 14px; }
+#ho-choose[hidden] { display: none; }
+.handoff.choosing .spin { display: none; }
+.start-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .plan .monthly { color: var(--blue2); font-size: 14.5px; font-weight: 600; margin-top: 6px; }
 .plan .app-only { color: var(--soft); font-size: 13.5px; margin-top: 4px; }
 .plan .refund { text-align: center; font-size: 13px; color: #a7f3d0; margin-top: 10px; display: flex; gap: 6px; align-items: center; justify-content: center; }
 .plan .refund svg { width: 15px; height: 15px; }
 .plan .tag.pop { background: #f5b942; color: #0C1930; }
 .plan .tag.hol { left: auto; right: 30px; background: var(--blue); }
+
+/* phones: the three-column comparison fits without scrolling sideways */
+@media (max-width: 560px) {
+  .compare-3 { min-width: 0; font-size: 12.5px; table-layout: fixed; }
+  .compare-3 thead th:first-child { width: 40%; }
+  .compare-3 th, .compare-3 td { padding: 11px 4px; }
+  .compare-3 td { width: auto; }
+  .compare-3 tbody th { padding-left: 12px; }
+  .compare-3 thead th { font-size: 12px; }
+}
 
 /* the review panel (mockup only) */
 .review { position: fixed; right: 16px; bottom: 16px; z-index: 50; max-width: 420px; font-size: 13.5px; }
@@ -490,6 +544,7 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .thanks-check svg { width: 100%; height: 100%; }
 @media (max-width: 960px) {
   .pain-grid, .share-grid, .plans.three { grid-template-columns: 1fr; }
+  .plans.three { max-width: 460px; }
 
   .review { left: 12px; right: 12px; max-width: none; }
   .menu-btn { display: inline-flex; }
@@ -517,7 +572,7 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .acct-nav { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 18px; padding-bottom: 18px; border-bottom: 1px solid #edf0f5; }
 .acct-nav a { font-size: 13.5px; color: var(--ink); background: #f6f8fb; border: 1px solid #e5e9f0; border-radius: 999px; padding: 5px 12px; }
 .acct-nav a:hover { border-color: var(--blue); color: var(--blue); }
-.acct-sec { padding: 22px 0; border-bottom: 1px solid #edf0f5; scroll-margin-top: 20px; }
+.acct-sec { padding: 22px 0; border-bottom: 1px solid #edf0f5; }
 .acct-sec:last-child { border-bottom: 0; padding-bottom: 0; }
 .acct-sec .acct-section { margin-top: 0; }
 .acct-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }

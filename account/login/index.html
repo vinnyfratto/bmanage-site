@@ -17,11 +17,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/site.css?v=202611291648" />
+  <link rel="stylesheet" href="/site.css?v=202612011030" />
   <script src="/assets/bm-config.js"></script>
-  <script type="module" src="/assets/bm-auth.js?v=202611291648"></script>
+  <script type="module" src="/assets/bm-auth.js?v=202612011030"></script>
 </head>
 <body>
+<div class="sitebar">
 <div class="topbar" role="region" aria-label="Offer"><div class="ticker"><span><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>30-day money-back guarantee:</b>&nbsp;cancel within 30 days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a></span><span aria-hidden="true"><b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;$29&nbsp;</b>(about $2.42 a month), regularly $39 a year. Sign up by January&nbsp;31,&nbsp;2027. <a href="/pricing/">Subscribe Today</a></span></div></div>
 
 <header>
@@ -38,6 +39,8 @@
     <nav class="mnav" onclick="if(event.target.tagName==='A')this.closest('header').classList.remove('open')"><a href="/">Home</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/pricing/#faq">Questions</a><a href="/privacy.html">Privacy</a><hr /><a href="/account/login/" data-bm-account>Log in</a></nav>
   </div>
 </header>
+</div>
+<script>(function(){var b=document.querySelector('.sitebar');function f(){b.classList.toggle('scrolled',window.scrollY>8)}addEventListener('scroll',f,{passive:true});f()})()</script>
 
 
 <section class="page-hero bare">
@@ -53,6 +56,11 @@
     <h1>Log in</h1>
     <p class="acct-sub" id="li-sub">Use the same account as the AI Project Hub app.</p>
     <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
+    <div class="qty" id="buy-qty" hidden>
+      <label for="buy-qty-in">Device Qty</label>
+      <div class="qty-ctl"><button type="button" data-step="-1" aria-label="One device fewer">&minus;</button><input id="buy-qty-in" type="text" inputmode="numeric" maxlength="2" value="2" autocomplete="off" /><button type="button" data-step="1" aria-label="One device more">+</button></div>
+      <span class="qty-note" aria-live="polite">Included</span>
+    </div>
     <div class="oauth">
       <button type="button" class="btn btn-oauth" data-provider="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v8.7h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-16.8z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
       <button type="button" class="btn btn-oauth" data-provider="github"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#313131" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>Continue with GitHub</button>

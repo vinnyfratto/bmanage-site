@@ -8,6 +8,7 @@ UPDATED = 'November 27, 2026'
 # The price list, in one place (docs/02-subscriptions.md in the app repo).
 PRO_YEAR, PRO_SALE, SALE_ENDS = 39, 29, 'January 31, 2027'  # Vinny, Nov 27: two tiers, Pro and Enterprise (contact us)
 REFUND_DAYS = 30
+DEVICE_YEAR, MAX_EXTRA = 5, 20  # Vinny, Dec 1: the add-on, devices past Pro's 2, $5 a year each (never in the monthly figure)
 
 GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v8.7h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-16.8z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>'
 GITHUB = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#313131" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>'
@@ -100,6 +101,15 @@ FOOTER = f'''  <footer>
 </html>
 '''
 
+def qty_box(key, hidden=False):
+    """Device Qty: - [2] +, never under the 2 that Pro includes. assets/bm-auth.js (qtyBox) runs it."""
+    return f'''<div class="qty" id="{key}"{' hidden' if hidden else ''}>
+      <label for="{key}-in">Device Qty</label>
+      <div class="qty-ctl"><button type="button" data-step="-1" aria-label="One device fewer">&minus;</button><input id="{key}-in" type="text" inputmode="numeric" maxlength="2" value="2" autocomplete="off" /><button type="button" data-step="1" aria-label="One device more">+</button></div>
+      <span class="qty-note" aria-live="polite">Included</span>
+    </div>'''
+
+
 OAUTH = f'''    <div class="oauth">
       <button type="button" class="btn btn-oauth" data-provider="google">{GOOGLE}Continue with Google</button>
       <button type="button" class="btn btn-oauth" data-provider="github">{GITHUB}Continue with GitHub</button>
@@ -154,6 +164,12 @@ def new_header(on=''):
 '''
 
 
+# the header is see-through over the dark band at the top; once the page moves, it gets its own background
+STUCK = """<script>(function(){var b=document.querySelector('.sitebar');function f(){b.classList.toggle('scrolled',window.scrollY>8)}addEventListener('scroll',f,{passive:true});f()})()</script>
+
+"""
+
+
 WAVE = '<svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffffff" d="M790.5,93.1c-59.3-5.3-116.8-18-192.6-50c-29.6-12.7-76.9-31-100.5-35.9c-23.6-4.9-52.6-7.8-75.5-5.3c-10.2,1.1-22.6,1.4-50.1,7.4c-27.2,6.3-58.2,16.6-79.4,24.7c-41.3,15.9-94.9,21.9-134,22.6C72,58.2,0,25.8,0,25.8V100h1000V65.3c0,0-51.5,19.4-106.2,25.7C839.5,97,814.1,95.2,790.5,93.1z"/></svg>'
 WASH = '<img class="wash" src="/assets/brand/logo-mark.svg" alt="" style="{}" />'
 
@@ -200,7 +216,7 @@ def page(path, title, desc, body, on='', robots='', legacy=False):
     if legacy:  # the internal pricing matrix keeps the old look (style.css)
         html = head(title, desc, robots) + header(on) + body + FOOTER
     else:
-        html = new_head(title, desc, robots) + ticker() + new_header(on) + body + NEW_FOOTER
+        html = new_head(title, desc, robots) + '<div class="sitebar">\n' + ticker() + new_header(on).rstrip() + '\n</div>\n' + STUCK + body + NEW_FOOTER
     io.open(full, 'w', encoding='utf-8', newline='\n').write(html)
 
 
@@ -208,9 +224,28 @@ def page(path, title, desc, body, on='', robots='', legacy=False):
 YES = '<span class="yes" aria-label="Included">&#10003;</span>'
 NO = '<span class="no" aria-label="Not included">&ndash;</span>'
 
-# The plans, from the reviewed mockup (Nov 29): Pro and Enterprise; Contact us opens the Enterprise form.
+# The plans: Free (Vinny, Nov 30), Pro, and Enterprise; Contact us opens the Enterprise form. One block for the
+# home and pricing pages. The app says the same words (its app/src/pricing.ts): change both together.
 PLANS = '''
-    <div class="plans">
+    <div class="plans three">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="for">For getting to know AI Project Hub on one computer.</p>
+        <div class="price"><strong>$0</strong></div>
+        <p class="monthly">No card needed</p>
+        <p class="app-only">The AI runs on the Claude plan you already have.</p>
+        <p class="sub">No time limit. Upgrade to Pro whenever you like.</p>
+        <ul>
+          <li>Your Claude Code threads and claude.ai chats in one window</li>
+          <li>1 group, with its shared brain</li>
+          <li>Build bots to see how they work (they aren't saved and can't run)</li>
+          <li>One computer</li>
+          <li class="not">No running bots</li>
+          <li class="not">No Teams or sharing</li>
+          <li class="not">No second computer</li>
+        </ul>
+        <a class="btn btn-line" href="/account/signup/">Start free</a>
+      </div>
       <div class="plan main">
         <span class="tag">Holiday price</span>
         <h3>Pro</h3>
@@ -224,7 +259,11 @@ PLANS = '''
           <li>Use it on up to two devices, kept in sync</li>
           <li>Share threads, projects, and groups with people you invite; no business Claude account needed</li>
         </ul>
-        <a class="btn btn-blue" href="/account/signup/?plan=pro">Create your account</a>
+        <div class="addon">
+          <p class="addon-h"><b>Add-on: extra devices</b><span>$5 a year each</span></p>
+          <small>2 devices are included. Add more when you sign up or any time after. Part way through a year, you pay only for the months left.</small>
+        </div>
+        <a class="btn btn-blue" href="/account/signup/?plan=pro">Get Pro</a>
         <p class="refund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>30-day money-back guarantee</p>
       </div>
       <div class="plan">
@@ -241,32 +280,36 @@ PLANS = '''
         <a class="btn btn-line" href="#" onclick="document.getElementById('ent').classList.add('open');return false">Contact us</a>
       </div>
     </div>
-    <p class="note">No free trial needed: cancel within 30 days of making your account for a refund.</p>
+    <p class="note">Free has no time limit. On Pro, cancel within 30 days of making your account for a refund.</p>
 '''
 
-COMPARE = [
+COMPARE = [  # each row: Free, Pro, Enterprise. Free's column is what the app's locks allow (its app/src/plans.ts).
     ('Your Claude work', None),
-    ('Every Claude Code thread, from the Claude app and the terminal', (YES, YES)),
-    ('claude.ai chats and Projects, live', (YES, YES)),
-    ('Reply in a thread: pictures, lists, a queue, Claude asks first', (YES, YES)),
-    ('File viewer for files Claude mentions', (YES, YES)),
+    ('Every Claude Code thread, from the Claude app and the terminal', (YES, YES, YES)),
+    ('claude.ai chats and Projects, live', (YES, YES, YES)),
+    ('Reply in a thread: pictures, lists, a queue, Claude asks first', (YES, YES, YES)),
+    ('File viewer for files Claude mentions', (YES, YES, YES)),
     ('Bots', None),
-    ('Build a bot from a template or plain words, and test-run it', (YES, YES)),
-    ('Schedules, after each commit, and runs with the app closed', (YES, YES)),
-    ('Inbox, run history, and house rules', (YES, YES)),
-    ('Skills, plugins, and connectors in bots', (YES, YES)),
+    ('Build a bot from a template or plain words, to see how it works', (YES, YES, YES)),
+    ('Save bots and run them, test runs included', (NO, YES, YES)),
+    ('Schedules, after each commit, and runs with the app closed', (NO, YES, YES)),
+    ('Inbox, run history, and house rules for your bot runs', (NO, YES, YES)),
+    ('Skills, plugins, and connectors in bot runs', (NO, YES, YES)),
     ('Organize and share', None),
-    ('Groups: projects, threads, bots, and files by client or task', (YES, YES)),
-    ('Group brains: shared background for every run and reply', (YES, YES)),
-    ('Share threads, projects, and groups with people you invite', (YES, YES)),
+    ('Groups: projects, threads, bots, and files by client or task', ('1 group', 'Unlimited', 'Unlimited')),
+    ('Group brains: shared background for runs and replies', ('In your 1 group', YES, YES)),
+    ('Teams: make or join one', (NO, YES, YES)),
+    ('Share threads, projects, and groups with people you invite', (NO, YES, YES)),
     ('Your company', None),
-    ('A dedicated server that hosts your threads, always available', (NO, YES)),
-    ('Groups across departments, teams, or the whole company', (NO, YES)),
-    ('Shared company, department, and team knowledge in linked threads, projects, and bots', (NO, YES)),
-    ('Admin controls, onboarding help, and priority support', (NO, YES)),
-    ('Invoice billing', (NO, YES)),
+    ('A dedicated server that hosts your threads, always available', (NO, NO, YES)),
+    ('Groups across departments, teams, or the whole company', (NO, NO, YES)),
+    ('Shared company, department, and team knowledge in linked threads, projects, and bots', (NO, NO, YES)),
+    ('Admin controls, onboarding help, and priority support', (NO, NO, YES)),
+    ('Invoice billing', (NO, NO, YES)),
     ('Devices', None),
-    ('Devices included', ('Up to 2', 'Up to 2 per seat')),
+    ('Devices included', ('1', '2', '2 per seat')),
+    ('Add-on: more devices', (NO, f'${DEVICE_YEAR} a year each', 'Ask us')),
+    ("Use your laptop with your desktop's work, live", (NO, YES, YES)),
 ]
 
 
@@ -274,13 +317,13 @@ def compare_table():
     rows = []
     for label, cells in COMPARE:
         if cells is None:
-            rows.append(f'<tr class="grp"><th colspan="3">{label}</th></tr>')
+            rows.append(f'<tr class="grp"><th colspan="4">{label}</th></tr>')
         else:
             rows.append(f'<tr><th scope="row">{label}</th>' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>')
     body = '\n          '.join(rows)
     return f'''<div class="table-wrap">
-        <table class="compare compare-2">
-          <thead><tr><th></th><th class="hl">Pro</th><th>Enterprise</th></tr></thead>
+        <table class="compare compare-3">
+          <thead><tr><th></th><th>Free</th><th class="hl">Pro</th><th>Enterprise</th></tr></thead>
           <tbody>
           {body}
           </tbody>
@@ -291,12 +334,12 @@ def compare_table():
 # ---------- home ----------
 # The home page is its own design (Vinny, Nov 28: the Virtuware template's layout, mocked up in _Mockups/virtuware/):
 # _home.html holds its styles and body; the prices, dates, and email come from the constants at the top.
-HOME = io.open(os.path.join(D, '_home.html'), encoding='utf-8').read()
+HOME = io.open(os.path.join(D, '_home.html'), encoding='utf-8').read().replace('{{PLANS}}', PLANS.strip('\n'))
 for k, v in {'SALE': PRO_SALE, 'YEAR': PRO_YEAR, 'ENDS_NB': SALE_ENDS.replace(' ', '&nbsp;'), 'ENDS': SALE_ENDS, 'REFUND': REFUND_DAYS, 'EMAIL': EMAIL}.items():
     HOME = HOME.replace('{{' + k + '}}', str(v))
 assert '{{' not in HOME
 page('index.html', 'AI Project Hub · A shared brain for your Claude projects, on two machines',
-     f'AI Project Hub is a desktop app for Claude Code, on Windows and Mac. Link projects in groups so Code threads and claude.ai chats feed one shared brain, work on the same code from your desktop or laptop, and build bots by drawing them. Pro is ${PRO_SALE} for your first year through {SALE_ENDS}.',
+     f'AI Project Hub is a desktop app for Claude Code, on Windows and Mac. Link projects in groups so Code threads and claude.ai chats feed one shared brain, work on the same code from your desktop or laptop, and build bots by drawing them. Free to start; Pro is ${PRO_SALE} for your first year through {SALE_ENDS}.',
      HOME, 'home')
 
 # ---------- pricing ----------
@@ -307,23 +350,25 @@ FAQ = [
     ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your computer under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
     ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
     ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
-    ('Is there a free trial?', "No, but there's a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund."),
-    ('What are the two devices?', "Your subscription works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on."),
+    ('Is there a free version?', "Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund."),
+    ('What happens if my Pro plan ends?', "Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. The computer you added first keeps working, and you can switch to another."),
+    ('What are the two devices?', "Pro works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on. Free works on one."),
+    ('Can I use more than two devices?', "Yes, with Pro and the add-on: $5 a year for each device past the two Pro includes. Pick it when you subscribe, or add it any time from the app or your account page. Added part way through a year, you pay only for the months left, counting the one you're in, and it renews with Pro. Take one off and it works until your renewal, with no refund for the rest of that year."),
     ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
-    ('Is there a Mac version?', 'Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Once you subscribe, your account page offers the download for your computer.'),
+    ('Is there a Mac version?', 'Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Your account page offers the download for your computer, on Free or Pro.'),
     ('Where does my data live?', 'On your computer. Projects, threads, groups, brains, bots, and reports stay there. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.'),
     ('What if my desktop is off?', "Your laptop can't reach it until it's back on, since your work and Claude Code run on the desktop. Scheduled bots run whenever the desktop is on, even with AI Project Hub closed, and a missed run starts when it's back."),
-    ('Can I share threads with someone else?', 'Yes. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan.'),
+    ('Can I share threads with someone else?', 'Yes, with Pro. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan. The people you invite need Pro too.'),
 ]
 FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))
 
-page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with every tool on up to two devices, Windows or Mac. Enterprise adds a dedicated server for your company.',
-     page_hero('Pricing', 'Two plans. Every tool in both.',
-               'Pro is for one person, on up to two devices like a desktop and a laptop. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
+page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub is free to start. Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with bots, unlimited groups, Teams, and up to two devices, Windows or Mac. Enterprise adds a dedicated server for your company.',
+     page_hero('Pricing', 'Start free. Upgrade when you\'re ready.',
+               'Free is for getting to know AI Project Hub on one computer. Pro adds running bots, unlimited groups, Teams, and a second device. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
                PLANS) + f'''
 <section class="plain" id="compare">
   <div class="wrap">
-    <div class="sec-head"><span class="kicker">Compare</span><h2>Pro and Enterprise, side by side</h2></div>
+    <div class="sec-head"><span class="kicker">Compare</span><h2>Free, Pro, and Enterprise, side by side</h2></div>
     {compare_table()}
   </div>
 </section>
@@ -582,6 +627,7 @@ page('account/signup/index.html', 'Create your AI Project Hub account', 'Create 
     <p class="acct-sub" id="su-sub">One account works in the AI Project Hub app and on this website.</p>
     <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
     <div id="su-start">
+    {qty_box('buy-qty', True)}
 {OAUTH}    <form id="bm-signup-form" novalidate>
       <div class="field"><label for="su-name">Your name</label><input id="su-name" name="name" type="text" autocomplete="name" required /></div>
       <div class="field"><label for="su-email">Email</label><input id="su-email" name="email" type="email" autocomplete="email" required /></div>
@@ -614,6 +660,7 @@ page('account/login/index.html', 'Log in to AI Project Hub', 'Log in to your AI 
     <h1>Log in</h1>
     <p class="acct-sub" id="li-sub">Use the same account as the AI Project Hub app.</p>
     <div id="bm-alert" class="alert" role="status" aria-live="polite"></div>
+    {qty_box('buy-qty', True)}
 {OAUTH}    <form id="bm-login-form" novalidate>
       <div class="field"><label for="li-email">Email</label><input id="li-email" name="email" type="email" autocomplete="email" required /></div>
       <div class="field"><label for="li-password">Password</label>
@@ -683,6 +730,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
       <span class="spin" aria-hidden="true"></span>
       <h2 id="ho-title">Taking you to secure checkout</h2>
       <p id="ho-text">Stripe handles your card; we never see it. You come right back here when you're done.</p>
+      <div id="ho-choose" hidden>{qty_box('ho-qty')}<button type="button" class="btn btn-primary" id="ho-continue">Continue to payment</button></div>
       <div id="ho-alert" class="alert" role="status" aria-live="polite"></div>
       <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
     </div>
@@ -727,6 +775,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
         <div class="acct-billing" id="acct-billing" style="display:none">
           <div id="bm-bill-alert" class="alert" role="status" aria-live="polite"></div>
           <p class="acct-sub" id="acct-bill-text"></p>
+          <div id="acct-buy-addon" style="display:none">{qty_box('buy-more')}</div>
           <button type="button" class="btn btn-primary" id="bm-buy" style="display:none">Get Pro</button>
           <button type="button" class="btn btn-ghost" id="bm-manage" style="display:none">Manage billing</button>
         </div>
@@ -749,6 +798,14 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
         <h2 class="acct-section">Devices</h2>
         <p class="acct-sub"><span id="acct-devices"></span>. Sign in to the app on a computer and it shows here. Remove one you no longer use to free its place.</p>
         <ul class="acct-pcs" id="acct-pcs"></ul>
+        <div class="addon" id="acct-addon" style="display:none">
+          <p class="addon-h"><b>Add-on: extra devices</b><span>${DEVICE_YEAR} a year each</span></p>
+          {qty_box('acct-qty')}
+          <p id="bm-extra-text" aria-live="polite"></p>
+          <button type="button" class="btn btn-primary btn-small" id="bm-extra-apply" style="display:none"></button>
+          <div id="bm-extra-alert" class="alert" role="status" aria-live="polite"></div>
+          <small>Added part way through a year, you pay only for the months left, and they renew with Pro. Taken off, they work until your renewal, with no refund.</small>
+        </div>
       </section>
 
       <section class="acct-sec" id="sec-security">

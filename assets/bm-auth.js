@@ -64,12 +64,54 @@ function friendly(error) {
   if (/rate limit/i.test(m)) return 'Too many tries for now. Wait a few minutes, then try again.';
   return m;
 }
+// Device Qty: how many devices in all, never under the 2 Pro includes; each one past that is the add-on.
+// A picked count is carried to checkout as ?devices=3.
+const INCLUDED = 2, MAX_QTY = INCLUDED + 20, DEVICE_YEAR = 5;
+const qtyIn = (q) => { const n = Number(q.get('devices')); return Number.isInteger(n) && n >= INCLUDED && n <= MAX_QTY ? n : 0; };
+const qtyNote = (n) => (n > INCLUDED ? `${INCLUDED} included + ${n - INCLUDED} extra: +$${(n - INCLUDED) * DEVICE_YEAR} a year` : 'Included');
+/** runs one Device Qty control: - and +, typing, and the arrow keys; onChange hears every new count */
+function qtyBox(id, onChange) {
+  const el = document.getElementById(id); if (!el) return null;
+  const input = el.querySelector('input'), note = el.querySelector('.qty-note');
+  const less = el.querySelector('[data-step="-1"]'), more = el.querySelector('[data-step="1"]');
+  let value = INCLUDED, off = false;
+  const draw = () => { note.textContent = qtyNote(value); less.disabled = off || value <= INCLUDED; more.disabled = off || value >= MAX_QTY; input.disabled = off; };
+  const set = (n, tell) => {
+    const next = Math.min(MAX_QTY, Math.max(INCLUDED, Math.round(Number(n)) || INCLUDED)), changed = next !== value;
+    value = next; input.value = String(value); draw();
+    if (tell && changed && onChange) onChange(value);
+  };
+  less.addEventListener('click', () => set(value - 1, true));
+  more.addEventListener('click', () => set(value + 1, true));
+  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
+  input.addEventListener('change', () => set(input.value, true));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(value + (e.key === 'ArrowUp' ? 1 : -1), true); }
+    else if (e.key === 'Enter') { e.preventDefault(); set(input.value, true); }
+  });
+  draw();
+  return { get: () => value, set: (n) => set(n, false), disable: (on) => { off = on; draw(); } };
+}
+/** sign up and log in on the way to Pro: the count goes into the address, so it follows every way of signing in */
+function initBuyQty() {
+  if (!buying()) return;
+  const keep = (n) => {
+    const q = new URLSearchParams(location.search);
+    q.set('devices', String(n));
+    history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
+    keepQuery();
+  };
+  const box = qtyBox('buy-qty', keep); if (!box) return;
+  const first = qtyIn(new URLSearchParams(location.search)) || INCLUDED;
+  box.set(first); keep(first);
+  document.getElementById('buy-qty').hidden = false;
+}
 // a same-site place to go after signing in (?next=/path), never another site
 function nextTarget(fallback) {
   try {
     const q = new URLSearchParams(location.search), n = q.get('next');
     if (n && n[0] === '/' && n[1] !== '/') return n;
-    if (q.get('plan') === 'pro') return '/account/?buy=pro';
+    if (q.get('plan') === 'pro') return '/account/?buy=pro' + (qtyIn(q) ? '&devices=' + qtyIn(q) : '');
   } catch (_e) { /* ignore */ }
   return fallback;
 }
@@ -125,8 +167,10 @@ function initSignup() {
   const form = document.getElementById('bm-signup-form'); if (!form) return;
   const alertEl = document.getElementById('bm-alert');
   const btn = form.querySelector('button[type="submit"]');
-  const next = nextTarget('/account/');
-  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = next; });
+  // someone already signed in picks the count on the step before payment, so it isn't filled in for them
+  const asCame = nextTarget('/account/');
+  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = asCame; });
+  initBuyQty();
   if (buying()) {
     drawSteps(1);
     setText('su-kicker', 'Get Pro');
@@ -151,6 +195,7 @@ function initSignup() {
     if (password.length < 8) { show(alertEl, 'error', 'Password must be at least 8 characters.'); return; }
     const [first, ...rest] = name.split(/\s+/);
     busy(btn, true, 'Creating your account...');
+    const next = nextTarget('/account/');
     const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
@@ -165,7 +210,7 @@ function initSignup() {
   });
   document.getElementById('su-resend')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget; busy(b, true, 'Sending...');
-    const { error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: SITE + next } });
+    const { error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: SITE + nextTarget('/account/') } });
     busy(b, false);
     show(alertEl, error ? 'error' : 'success', error ? friendly(error) : `Sent again to ${sentTo}.`);
   });
@@ -180,7 +225,9 @@ function initLogin() {
   const form = document.getElementById('bm-login-form'); if (!form) return;
   const alertEl = document.getElementById('bm-alert');
   const btn = form.querySelector('button[type="submit"]');
-  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = nextTarget('/account/'); });
+  const asCame = nextTarget('/account/');
+  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = asCame; });
+  initBuyQty();
   if (buying()) {
     drawSteps(1);
     setText('li-kicker', 'Get Pro');
@@ -261,9 +308,9 @@ function drawDevices(e) {
 // ---------- billing (Stripe, through the server's billing-checkout and billing-portal functions) ----------
 // Prices: the site's _build.py and supabase/functions/_shared/billing.ts in the app repo say the same.
 const HOLIDAY_ENDS = Date.parse('2027-02-01T06:00:00Z'); // the end of January 31 in Texas
-async function callBilling(name) {
-  const { data, error } = await supabase.functions.invoke(name, { body: {} });
-  if (!error && data && data.url) return { url: data.url };
+async function callBilling(name, body = {}) {
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  if (!error && data && (data.url || data.ok)) return data.url ? { url: data.url } : { data };
   let msg = (data && data.error) || '';
   if (!msg && error && error.context && typeof error.context.json === 'function') {
     try { msg = (await error.context.json()).error || ''; } catch (_e) { /* not JSON */ }
@@ -278,21 +325,22 @@ function drawBilling(ent, acct) {
   const holiday = Date.now() < HOLIDAY_ENDS;
   if (free) {
     setText('acct-bill-text', holiday
-      ? 'Get Pro for $29 for your first year (holiday price through January 31), then $39 a year. Every tool, on up to two devices.'
-      : 'Get Pro for $39 a year. Every tool, on up to two devices.');
+      ? "You're on Free. Get Pro to save and run bots, add more groups, use Teams, and use up to two devices: $29 for your first year (holiday price through January 31), then $39 a year."
+      : "You're on Free. Get Pro to save and run bots, add more groups, use Teams, and use up to two devices: $39 a year.");
   } else if (stripe) {
     setText('acct-bill-text', 'Cancel, change your card, or get receipts.');
   } else {
     setText('acct-bill-text', '');
   }
   buy.style.display = free ? '' : 'none';
+  const pick = document.getElementById('acct-buy-addon'); if (pick) pick.style.display = free ? '' : 'none';
   manage.style.display = stripe ? '' : 'none';
   box.style.display = free || stripe ? '' : 'none';
 }
-async function goBilling(name, btn, label) {
+async function goBilling(name, btn, label, body) {
   const alertEl = document.getElementById('bm-bill-alert');
   hide(alertEl); busy(btn, true, label);
-  const r = await callBilling(name);
+  const r = await callBilling(name, body);
   if (r.url) { location.href = r.url; return; }
   busy(btn, false); show(alertEl, 'error', r.error);
 }
@@ -320,12 +368,16 @@ async function initAccount() {
   drawDownload();
   const q = new URLSearchParams(location.search);
   const buyBtn = document.getElementById('bm-buy');
-  buyBtn?.addEventListener('click', () => goBilling('billing-checkout', buyBtn, 'Opening checkout...'));
+  const picked = qtyIn(q);
+  const buyQty = qtyBox('buy-more'); if (picked) buyQty?.set(picked);
+  buyBtn?.addEventListener('click', () => goBilling('billing-checkout', buyBtn, 'Opening checkout...', { extra_devices: (buyQty?.get() || INCLUDED) - INCLUDED }));
+  const entitlement = async () => (await supabase.rpc('bm_entitlement', { p_device: '' })).data;
+  initAddon(ent, async () => { const again = await entitlement(); if (again) drawDevices(again); return again; });
   const manageBtn = document.getElementById('bm-manage');
   manageBtn?.addEventListener('click', () => goBilling('billing-portal', manageBtn, 'Opening billing...'));
   if (q.get('buy') === 'pro') {
     history.replaceState(null, '', '/account/');
-    if (ent && ent.plan === 'free') { handoff(root); return; }
+    if (ent && ent.plan === 'free') { if (picked) handoff(root, picked - INCLUDED); else chooseDevices(root); return; }
     if (ent && ent.plan !== 'free') show(document.getElementById('bm-bill-alert'), 'info', `You already have ${planLine(ent)}. Nothing more to pay.`);
   }
   document.getElementById('acct-pcs')?.addEventListener('click', async (ev) => {
@@ -345,6 +397,59 @@ async function initAccount() {
     if (ent && ent.plan !== 'free') { showPaid(); return; }
     confirmPaid(readAcct);
   }
+}
+
+// ---------- the add-on on a Pro account: extra devices (the server's billing-devices function) ----------
+// Changing the count asks what it costs; nothing is charged until the button that says the amount is clicked.
+const dollars = (cents) => '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0);
+const many = (n) => `${n} extra device${n === 1 ? '' : 's'}`;
+function initAddon(ent, refresh) {
+  const box = document.getElementById('acct-addon'); if (!box) return;
+  const d = (ent && ent.devices) || {};
+  box.style.display = d.can_add ? '' : 'none';
+  if (!d.can_add) return;
+  const text = document.getElementById('bm-extra-text'), btn = document.getElementById('bm-extra-apply'), alertEl = document.getElementById('bm-extra-alert');
+  const resting = (now) => { text.textContent = now.extra > now.extra_renews ? `${many(now.extra)} work${now.extra === 1 ? 's' : ''} now; your renewal includes ${now.extra_renews}.` : now.extra ? `You have ${many(now.extra)}.` : 'Change the number to see the price.'; };
+  resting(d);
+  let quote = null, asked = 0, wait = 0, qty = null;
+  // a few quick clicks ask for one price; the old pay button goes at once
+  const changed = () => { quote = null; asked++; btn.style.display = 'none'; hide(alertEl); text.textContent = 'Working out the price...'; clearTimeout(wait); wait = setTimeout(ask, 450); };
+  qty = qtyBox('acct-qty', changed);
+  qty.set(INCLUDED + (d.extra_renews || 0));
+  const ask = async () => {
+    const mine = ++asked; quote = null; btn.style.display = 'none'; hide(alertEl);
+    text.textContent = 'Working out the price...';
+    const r = await callBilling('billing-devices', { action: 'quote', extra: qty.get() - INCLUDED });
+    if (mine !== asked) return;
+    if (r.error) { text.textContent = ''; show(alertEl, 'error', r.error); return; }
+    const q = r.data; quote = q;
+    const renewal = q.canceling ? `Your Pro is set to end on ${fmtDate(q.renews)}, so extra devices end then too.` : `From ${fmtDate(q.renews)}, each renewal adds ${dollars(q.yearly_cents)} a year for ${many(q.target)}.`;
+    if (q.charge > 0) {
+      text.textContent = `Charged to your card today: ${dollars(q.cents)}, for ${many(q.charge)} over the ${q.months} month${q.months === 1 ? '' : 's'} left in your year. ${renewal}`;
+      btn.textContent = `Pay ${dollars(q.cents)} and add`;
+    } else if (q.target > q.current) {
+      text.textContent = `No charge today: this year already paid for ${q.target === 1 ? 'it' : 'them'}. ${renewal}`;
+      btn.textContent = 'Keep on the renewal';
+    } else if (q.target < q.current) {
+      text.textContent = `No charge and no refund. What you paid for works until ${fmtDate(q.renews)}. After that your account works on ${2 + q.target} devices, and the ones added last wait for room.`;
+      btn.textContent = 'Change the renewal';
+    } else { text.textContent = 'Nothing to change.'; return; }
+    btn.style.display = '';
+  };
+  btn.onclick = async () => {
+    const q = quote; if (!q) return;
+    hide(alertEl); busy(btn, true, q.charge > 0 ? 'Paying...' : 'Saving...'); qty.disable(true);
+    const r = await callBilling('billing-devices', { action: 'set', extra: q.target, from: q.current, cents: q.cents });
+    busy(btn, false); qty.disable(false);
+    if (r.error) {
+      if (/changed since you looked/i.test(r.error)) await ask();
+      show(alertEl, 'error', r.error); return;
+    }
+    btn.style.display = 'none';
+    const now = await refresh();
+    if (now && now.devices) resting(now.devices);
+    show(alertEl, 'success', q.charge > 0 ? `Added. You paid ${dollars(q.cents)}.` : 'Saved. Your renewal is updated.');
+  };
 }
 
 // ---------- My account: what a person can change about themselves ----------
@@ -527,16 +632,32 @@ async function initContact() {
   });
 }
 
+// Signed in already, so no count was picked on sign up: pick it here, then pay.
+function chooseDevices(root) {
+  root.style.display = 'none'; document.getElementById('bm-gate')?.remove();
+  const card = document.getElementById('bm-handoff'), choose = document.getElementById('ho-choose');
+  drawSteps(2); card.hidden = false; card.classList.add('choosing'); choose.hidden = false;
+  setText('ho-title', 'Get Pro');
+  setText('ho-text', 'How many devices will you use? Pro includes 2. You can add more any time.');
+  const box = qtyBox('ho-qty');
+  document.getElementById('ho-continue').onclick = () => {
+    choose.hidden = true; card.classList.remove('choosing');
+    setText('ho-title', 'Taking you to secure checkout');
+    setText('ho-text', "Stripe handles your card; we never see it. You come right back here when you're done.");
+    handoff(root, box.get() - INCLUDED);
+  };
+}
+
 // Buying: a card says where they're going (step 2) while checkout opens, instead of the account page flashing by.
-async function handoff(root) {
+async function handoff(root, extra = 0) {
   root.style.display = 'none'; document.getElementById('bm-gate')?.remove();
   const card = document.getElementById('bm-handoff'), alertEl = document.getElementById('ho-alert'), actions = document.getElementById('ho-actions');
   drawSteps(2); card.hidden = false; card.classList.remove('failed'); actions.hidden = true; hide(alertEl);
-  const r = await callBilling('billing-checkout');
+  const r = await callBilling('billing-checkout', { extra_devices: extra });
   if (r.url) { location.href = r.url; return; }
   card.classList.add('failed'); setText('ho-title', "Checkout didn't open");
   setText('ho-text', 'Nothing was charged.'); show(alertEl, 'error', r.error); actions.hidden = false;
-  document.getElementById('ho-retry').onclick = () => { setText('ho-title', 'Taking you to secure checkout'); setText('ho-text', "Stripe handles your card; we never see it. You come right back here when you're done."); handoff(root); };
+  document.getElementById('ho-retry').onclick = () => { setText('ho-title', 'Taking you to secure checkout'); setText('ho-text', "Stripe handles your card; we never see it. You come right back here when you're done."); handoff(root, extra); };
 }
 function canceledNote() {
   if (new URLSearchParams(location.search).get('checkout') !== 'canceled') return;
