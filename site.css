@@ -557,10 +557,27 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
   .mnav hr { border: 0; border-top: 1px solid rgba(255,255,255,0.12); margin: 6px 0; }
   .quote-grid, .fgrid { grid-template-columns: 1fr; }
   .hero.centered { padding-top: 112px; }
-  .hero-pill { font-size: 12.5px; gap: 7px; } .hero-pill b, .hero-pill span { white-space: nowrap; } .hero-pill b { font-size: 11px; padding: 4px 8px; } .hero-pill span { padding-right: 6px; }
-  .trust { flex-direction: column; align-items: center; gap: 6px; }
   .hero.centered .wave { height: 90px; }
   .hero-shot { width: 100%; margin-top: 36px; }
+}
+/* phones: the hero's offer, buttons, and checks in one column of the same width */
+@media (max-width: 600px) {
+  /* the offer is a card: its name and the days left on one line, the price under them */
+  .hero-pill { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; max-width: 360px; margin: 0 auto 24px; padding: 12px 14px; border-radius: 10px; text-align: left; }
+  .hero-pill b { order: 1; font-size: 11px; padding: 4px 10px; white-space: nowrap; }
+  .hero-pill em { order: 2; margin: 0; font-size: 12px; white-space: nowrap; align-self: center; }
+  .hero-pill em:empty { display: none; }
+  .hero-pill span { order: 3; flex-basis: 100%; padding: 0; font-size: 14px; line-height: 1.45; text-wrap: balance; }
+  .hero.centered .hero-ctas { flex-direction: column; align-items: stretch; gap: 10px; max-width: 360px; margin: 26px auto 0; }
+  .hero.centered .hero-ctas .btn { width: 100%; padding: 15px 16px; }
+  /* the checks line up under each other, as one block in the middle */
+  .trust { flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content; max-width: 100%; margin: 20px auto 0; text-align: left; }
+}
+
+/* the narrowest phones: room between the logo and the header's buttons */
+@media (max-width: 400px) {
+  .nav .logo img { height: 28px; }
+  .nav-cta .btn { padding: 8px 11px; font-size: 13px; }
 }
 
 /* ---------- My account (Nov 29): profile, plan, download, devices, sign-in, emails ---------- */
