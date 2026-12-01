@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/site.css?v=202612011030" />
+  <link rel="stylesheet" href="/site.css?v=202612011110" />
   <script src="/assets/bm-config.js"></script>
-  <script type="module" src="/assets/bm-auth.js?v=202612011030"></script>
+  <script type="module" src="/assets/bm-auth.js?v=202612011110"></script>
 </head>
 <body>
 <div class="sitebar">
@@ -61,7 +61,11 @@
       <label for="ho-qty-in">Device Qty</label>
       <div class="qty-ctl"><button type="button" data-step="-1" aria-label="One device fewer">&minus;</button><input id="ho-qty-in" type="text" inputmode="numeric" maxlength="2" value="2" autocomplete="off" /><button type="button" data-step="1" aria-label="One device more">+</button></div>
       <span class="qty-note" aria-live="polite">Included</span>
-    </div><button type="button" class="btn btn-primary" id="ho-continue">Continue to payment</button></div>
+    </div>
+        <div class="code-box"><label for="ho-code">Promo code <i>(optional)</i></label>
+          <div class="code-row"><input id="ho-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="btn btn-ghost" id="ho-apply">Apply</button></div>
+          <p class="code-msg" id="ho-code-msg" role="status" aria-live="polite"></p></div>
+        <button type="button" class="btn btn-primary" id="ho-continue">Continue to payment</button><a class="text-link" href="/account/">Go to your account</a></div>
       <div id="ho-alert" class="alert" role="status" aria-live="polite"></div>
       <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
     </div>

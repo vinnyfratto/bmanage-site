@@ -300,7 +300,7 @@ function planLine(e) {
 }
 function drawDevices(e) {
   const d = e.devices || { used: 0, max: 1, list: [] };
-  setText('acct-devices', `${d.used} of ${d.max} in use`);
+  setText('acct-devices', d.max >= 999 ? `${d.used} in use (unlimited)` : `${d.used} of ${d.max} in use`);
   const box = document.getElementById('acct-pcs'); if (!box) return;
   box.innerHTML = (d.list || []).map((x) => `<li><span><b>${esc(x.name || 'A device')}</b><small>${esc([x.version && 'AI Project Hub ' + x.version, x.last && 'last seen ' + fmtDate(x.last)].filter(Boolean).join(', '))}</small></span><button type="button" class="btn btn-ghost btn-small" data-pc="${esc(x.id)}">Remove</button></li>`).join('')
     || '<li class="none">No devices yet. Sign in to the AI Project Hub app and it appears here.</li>';
@@ -370,14 +370,15 @@ async function initAccount() {
   const buyBtn = document.getElementById('bm-buy');
   const picked = qtyIn(q);
   const buyQty = qtyBox('buy-more'); if (picked) buyQty?.set(picked);
-  buyBtn?.addEventListener('click', () => goBilling('billing-checkout', buyBtn, 'Opening checkout...', { extra_devices: (buyQty?.get() || INCLUDED) - INCLUDED }));
+  // Get Pro goes to the Payment step, where the count can still change and a promo code goes in
+  buyBtn?.addEventListener('click', () => { location.href = '/account/?buy=pro&devices=' + (buyQty?.get() || INCLUDED); });
   const entitlement = async () => (await supabase.rpc('bm_entitlement', { p_device: '' })).data;
   initAddon(ent, async () => { const again = await entitlement(); if (again) drawDevices(again); return again; });
   const manageBtn = document.getElementById('bm-manage');
   manageBtn?.addEventListener('click', () => goBilling('billing-portal', manageBtn, 'Opening billing...'));
   if (q.get('buy') === 'pro') {
     history.replaceState(null, '', '/account/');
-    if (ent && ent.plan === 'free') { if (picked) handoff(root, picked - INCLUDED); else chooseDevices(root); return; }
+    if (ent && ent.plan === 'free') { chooseDevices(root, picked); return; }
     if (ent && ent.plan !== 'free') show(document.getElementById('bm-bill-alert'), 'info', `You already have ${planLine(ent)}. Nothing more to pay.`);
   }
   document.getElementById('acct-pcs')?.addEventListener('click', async (ev) => {
@@ -632,15 +633,60 @@ async function initContact() {
   });
 }
 
-// Signed in already, so no count was picked on sign up: pick it here, then pay.
-function chooseDevices(root) {
+// Promo codes are checked and used by the server (supabase/promos.sql, bm_promo). Every code there makes Pro free,
+// so a used one never goes to Stripe and asks for no card.
+const deviceWords = (n) => (n >= 999 ? 'unlimited devices' : `${n} device${n === 1 ? '' : 's'}`);
+const lastsWords = (m) => (m ? `for ${m} month${m === 1 ? '' : 's'}` : 'with no end date');
+async function callPromo(code, redeem) {
+  const { data, error } = await supabase.rpc('bm_promo', { p_code: code, p_redeem: redeem });
+  if (error || !data) return { error: "We couldn't check that code just now. Try again in a minute." };
+  return data.ok ? data : { error: data.error || "That promo code isn't valid." };
+}
+
+// The Payment step: how many devices, a promo code if they have one, then checkout (or Pro at once, with a free code).
+function chooseDevices(root, count = 0) {
   root.style.display = 'none'; document.getElementById('bm-gate')?.remove();
   const card = document.getElementById('bm-handoff'), choose = document.getElementById('ho-choose');
   drawSteps(2); card.hidden = false; card.classList.add('choosing'); choose.hidden = false;
   setText('ho-title', 'Get Pro');
   setText('ho-text', 'How many devices will you use? Pro includes 2. You can add more any time.');
-  const box = qtyBox('ho-qty');
-  document.getElementById('ho-continue').onclick = () => {
+  const box = qtyBox('ho-qty'); if (count) box.set(count);
+  const go = document.getElementById('ho-continue'), input = document.getElementById('ho-code'), apply = document.getElementById('ho-apply');
+  const msg = document.getElementById('ho-code-msg'), qtyRow = document.getElementById('ho-qty');
+  let applied = null, checking = false;
+  const say = (text, kind) => { msg.textContent = text; msg.className = 'code-msg' + (kind ? ' ' + kind : ''); };
+  const draw = () => {
+    go.textContent = applied ? 'Get Pro for $0' : 'Continue to payment';
+    apply.textContent = applied ? 'Remove' : 'Apply';
+    input.readOnly = !!applied; qtyRow.hidden = !!applied;
+  };
+  /** true once the typed code is good */
+  const check = async () => {
+    const code = input.value.trim();
+    if (!code) { say('Type your promo code.', 'bad'); return false; }
+    checking = true; apply.disabled = go.disabled = true; say('Checking...');
+    const r = await callPromo(code, false);
+    checking = false; apply.disabled = go.disabled = false;
+    if (r.error) { say(r.error, 'bad'); return false; }
+    applied = r; input.value = r.code;
+    say(`Applied: Pro for $0 ${lastsWords(r.free_months)}, with ${deviceWords(r.devices)}. No card needed.`, 'good');
+    draw(); return true;
+  };
+  apply.onclick = () => { if (applied) { applied = null; input.value = ''; say(''); draw(); input.focus(); } else if (!checking) check(); };
+  input.oninput = () => { if (!applied) say(''); };
+  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!applied && !checking) check(); } };
+  draw();
+  go.onclick = async () => {
+    if (checking) return;
+    // a code typed but not applied is checked first, so nobody pays by accident while holding a free one
+    if (!applied && input.value.trim()) { await check(); return; }
+    if (applied) {
+      busy(go, true, 'Setting up Pro...');
+      const r = await callPromo(applied.code, true);
+      if (r.error) { busy(go, false); applied = null; draw(); say(r.error, 'bad'); return; }
+      location.href = '/account/?checkout=done';
+      return;
+    }
     choose.hidden = true; card.classList.remove('choosing');
     setText('ho-title', 'Taking you to secure checkout');
     setText('ho-text', "Stripe handles your card; we never see it. You come right back here when you're done.");
@@ -707,7 +753,7 @@ function drawPlan(ent, acct, error) {
     setText('acct-renew-row', when[0]); setText('acct-renew', fmtDate(when[1])); showRow('acct-renew', !!when[1]);
     const left = ent.refund_until ? Math.max(0, Math.ceil((Date.parse(ent.refund_until) - Date.now()) / 864e5)) : 0;
     setText('acct-refund', left ? `If you cancel by ${fmtDate(ent.refund_until)} (${left} day${left === 1 ? '' : 's'} left)` : `Ended ${fmtDate(ent.refund_until)}`);
-    showRow('acct-refund', !!ent.refund_until);
+    showRow('acct-refund', !!ent.refund_until && !(acct && acct.payment_provider === 'promo'));
     drawDevices(ent);
   }
   drawBilling(error ? null : ent, acct);

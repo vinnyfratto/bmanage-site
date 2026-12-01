@@ -730,7 +730,11 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
       <span class="spin" aria-hidden="true"></span>
       <h2 id="ho-title">Taking you to secure checkout</h2>
       <p id="ho-text">Stripe handles your card; we never see it. You come right back here when you're done.</p>
-      <div id="ho-choose" hidden>{qty_box('ho-qty')}<button type="button" class="btn btn-primary" id="ho-continue">Continue to payment</button></div>
+      <div id="ho-choose" hidden>{qty_box('ho-qty')}
+        <div class="code-box"><label for="ho-code">Promo code <i>(optional)</i></label>
+          <div class="code-row"><input id="ho-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="btn btn-ghost" id="ho-apply">Apply</button></div>
+          <p class="code-msg" id="ho-code-msg" role="status" aria-live="polite"></p></div>
+        <button type="button" class="btn btn-primary" id="ho-continue">Continue to payment</button><a class="text-link" href="/account/">Go to your account</a></div>
       <div id="ho-alert" class="alert" role="status" aria-live="polite"></div>
       <div class="ho-actions" id="ho-actions" hidden><button type="button" class="btn btn-primary" id="ho-retry">Try again</button><a class="text-link" href="/account/">Go to your account</a></div>
     </div>
