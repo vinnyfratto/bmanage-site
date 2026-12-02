@@ -1,0 +1,372 @@
+# AI Project Hub: everything in one file
+
+Source: https://getaiprojecthub.com/ . Updated with every build of the website.
+
+## Key facts
+
+- **What it is:** a desktop app for Windows 10, Windows 11, and macOS that sits on top of Anthropic's Claude Code. It is not made by Anthropic.
+- **Who it's for:** people who use Claude Code and claude.ai every day across several projects or clients: developers, designers, and small teams.
+- **Threads:** lists every Claude Code session (from the Claude desktop app and the terminal) and claude.ai chat and Project in one window, by project, and replies to them.
+- **Groups and shared brain:** a group collects projects, threads, chats, bots, and files for one client or product. Its brain (About, Decisions and rules, How the pieces connect, Now) is sent with every Claude Code message and bot run AI Project Hub starts in the group, and a keeper proposes updates you approve.
+- **Bots:** Claude Code with one job, run on a schedule, after each commit, or by hand, even with the app closed. Read-only by default; commit, push, deploy, and publish are always blocked; edits happen in a separate git worktree; token limits per run (400K default) and per day (3M default).
+- **Two devices:** a laptop works on the desktop's projects live, encrypted end to end; nothing is copied.
+- **Teams and sharing:** share groups and projects with view or edit access; nobody needs a Claude Team or Enterprise plan.
+- **Runs on:** the person's own Claude Pro or Max plan through Claude Code. Never an API key; AI Project Hub never charges for AI.
+- **Privacy:** projects, threads, brains, bots, and reports stay on the person's computer. The server keeps the account, plan, devices, and teams.
+- **Pricing (USD):** Free ($0, no time limit: threads and chats, 1 group with its brain, one computer, bots can be built but not run). Pro ($29 for the first year when you sign up by January 31, 2027, then $39 a year; bots, unlimited groups, Teams and sharing, 2 devices, extra devices $5 a year each; 30-day money-back guarantee). Enterprise (priced per company: a dedicated server, admin controls, invoice billing).
+- **Company:** VC Innovations Group, LLC (https://vcinnovationsgroup.com/). Support: support@vcinnovationsgroup.com.
+
+---
+
+# Everything AI Project Hub does
+
+URL: https://getaiprojecthub.com/features/
+
+AI Project Hub is a desktop app for Windows and Mac that sits on top of Claude Code. It lists every Claude Code thread and claude.ai chat you have, groups them by client or product with a shared brain Claude reads, runs bots on a schedule, and lets your laptop work on your desktop's projects. The AI runs on your own Claude Pro or Max plan.
+
+## Every Claude thread in one window
+
+The Projects page lists every Claude Code session on your account: the ones started in the Claude desktop app and the ones started in a terminal, by project folder. Add your chats with one sign-in and your claude.ai chats and Projects show beside them.
+
+- **Reply from AI Project Hub.** A reply continues the same Claude Code session, so it shows in the Claude app too. Pick what Claude may do (Ask before changes, Plan only, Edit files, Auto, Full access), the model, and the effort for each message.
+- **Claude asks first.** When Claude wants to run a command or change a file, a popup lets you allow it, always allow it, or say no.
+- **A better reply box.** Paste pictures, mention files with @, use lists and formatting, and queue a message while Claude works.
+- **Files Claude mentions are links.** Click one to read it with an outline, search, and highlighting, or open it in VS Code, Cursor, or File Explorer.
+- **Long threads condensed.** A tip says when a thread is long and how many tokens each message would save; condensing is Claude Code's own /compact.
+- **Your names, stars, and archive.** Rename, star, or archive any thread without changing the Claude app's own records.
+
+More: [How to manage all your Claude Code sessions in one place](https://getaiprojecthub.com/guides/manage-claude-code-sessions/).
+
+## Groups
+
+A group holds everything for one client, product, or task: project folders, Claude Code threads, claude.ai chats and Projects, bots, and files. Anything can be in more than one group. Each group is drawn as a chart, with its projects in columns and their threads, bots, and files under them. Focus on a group and every list shows only its things.
+
+The Free version includes 1 group. Pro has no limit.
+
+## A shared brain for each group
+
+A group's brain is one page: what the group is about, what was decided, how the pieces connect, and what is happening now. Every Claude Code message and bot run that AI Project Hub starts in the group gets it, so Claude starts with the background instead of asking again.
+
+- **Catches up on day one.** A new brain reads the group's project notes, history, threads, and reports.
+- **Keeps up, with your approval.** A keeper looks at what happened each day or week and proposes updates you apply or dismiss.
+- **Decisions travel.** Something settled in a claude.ai chat reaches the next Claude Code message in every project of the group.
+
+More: [How to give Claude a memory that spans threads and projects](https://getaiprojecthub.com/guides/shared-memory-for-claude/).
+
+## Bots that run Claude Code for you
+
+A bot does one job, like reviewing new commits every night, researching a topic each week, or watching for secrets in code. Describe it in a sentence or start from a template, test it once, and turn it on.
+
+- **Schedules.** On a schedule, after each commit, or only when you run it. Runs happen even with AI Project Hub closed.
+- **Careful by default.** A bot only reads until you allow more. It never commits, pushes, deploys, or publishes, and one that may edit works in its own copy of the project (a git worktree).
+- **Limits you set.** Each run has a token limit (400K by default) and all bots share a daily limit (3M by default).
+- **Results in one inbox.** Findings land in your Inbox; open one in your editor, fix it with Claude, or mark it not an issue.
+- **Skills, plugins, and connectors.** A bot can use the Claude Code skills and connectors you pick for it, and nothing else.
+
+Running bots needs Pro. On Free you can build one to see how it works. More: [How to run Claude Code on a schedule](https://getaiprojecthub.com/guides/schedule-claude-code/).
+
+## Two devices, one set of projects
+
+Pick your desktop as the primary device and link your laptop. From the laptop you see and continue the desktop's projects, threads, groups, and bots, live. Nothing is copied to the laptop: Claude works in the desktop's folders on its Claude plan. What goes between them is encrypted end to end.
+
+Pro includes 2 devices; more are $5 a year each. More: [How to use Claude Code from your laptop on your desktop's projects](https://getaiprojecthub.com/guides/claude-code-on-two-computers/).
+
+## Teams and sharing
+
+Make a team, invite people by email, and share a group or project with each person as Can view or Can edit. Nobody needs a Claude Team or Enterprise plan: each person uses their own Claude plan. Shared work is read live from your computer, never copied to our server. Teammates can't reply in your threads or run your bots.
+
+## Claude usage at a glance
+
+Today shows how much of your Claude plan you have used in this 5-hour session and this week, with when each resets, plus your bots' tokens today. AI Project Hub also keeps a local log of every Claude call it starts, in tokens, with no message text.
+
+## Private by design
+
+- Your projects, threads, groups, brains, bots, and reports stay on your computer. Our server keeps your account, plan, devices, and teams.
+- AI Project Hub runs Anthropic's own Claude Code, signed in to your own Claude account. It never uses an API key and never sees your Claude password.
+- Files that look like secrets are never shown or sent, and run logs have keys taken out.
+
+## What you need
+
+| Need | Details |
+|---|---|
+| A computer | Windows 10 or 11, or a Mac |
+| A Claude plan | Claude Pro or Max, with Claude Code (the Claude desktop app includes it) |
+| An AI Project Hub account | Free, or Pro for $29 your first year (then $39 a year) |
+
+---
+
+# Getting started with AI Project Hub
+
+URL: https://getaiprojecthub.com/guides/getting-started/
+
+Make a free account, download AI Project Hub for Windows or Mac from your account page, and follow its three first-run steps: sign in, connect Claude Code, and add your claude.ai chats. Your Claude Code threads show at once.
+
+## Before you start
+
+- Windows 10 or 11, or a Mac.
+- A Claude Pro or Max plan. AI Project Hub runs Claude Code on your computer under your own Claude account and never uses an API key.
+- Claude Code. The Claude desktop app includes it; if it isn't on your computer, AI Project Hub links to Anthropic's setup page and finds it once it's installed.
+
+## 1. Make an account and download
+
+[Make an account](https://getaiprojecthub.com/account/signup/) with Google, GitHub, or email. Your account page then offers the download for your computer, Windows or Mac. The Free version has no time limit and needs no card.
+
+## 2. The three first-run steps
+
+1. **Your account.** Continue with Google or GitHub, or sign in with the email and password you made on the website.
+2. **Connect Claude.** Link my Claude account opens Claude Code's own sign-in in its own window. AI Project Hub never sees your password.
+3. **Add your chats.** One more sign-in, just once, brings in your claude.ai chats and Projects. They live on claude.ai, not in Claude Code, so they are linked separately. You can skip it and add them later.
+
+AI Project Hub then opens on **Today**: your Claude usage, your most recent threads, your groups, and your bots' day.
+
+## 3. Find your threads
+
+Open **Projects**. Every folder you have worked in with Claude Code is there, with its threads, newest first. Click a thread to read it and reply; the reply continues the same session.
+
+## 4. Make a group and give it a brain
+
+Open **Groups**, make one for a client or product, and add its project folders, threads, and chats. Click **Give it a brain**: it catches up on what the group already holds, and from then on Claude starts every message in the group with that background.
+
+## 5. Make your first bot (Pro)
+
+On Today, describe what the bot should do in a sentence and click **Create bot**, or press Ctrl+N and pick a template, like a code reviewer. Click **Test run** to watch each step, then turn it on. What it finds lands in your Inbox.
+
+---
+
+# How to run Claude Code on a schedule
+
+URL: https://getaiprojecthub.com/guides/schedule-claude-code/
+
+To run Claude Code on a schedule, either write a script that calls `claude -p` and start it from cron or Windows Task Scheduler, or make a bot in AI Project Hub: describe the job, pick when it runs, and it runs Claude Code in your project on your own Claude plan, read-only by default, with a token limit and results in one inbox.
+
+## Option 1: a script and your system's scheduler
+
+Claude Code can run without a window: `claude -p "your prompt"` answers once and exits. Put that in a script inside your project folder and have cron (Mac, Linux) or Task Scheduler (Windows) start it. It works, and it costs nothing extra. You then look after the rest yourself:
+
+- which tools Claude may use (set with flags such as `--allowedTools` or a permission mode, since nobody is there to approve a request),
+- a limit on how many tokens a run may use,
+- where the results go and how you notice them,
+- skipping a run when nothing changed, and
+- keeping edits away from the branch you work on.
+
+## Option 2: a bot in AI Project Hub
+
+A bot is Claude Code with one job and its own rules. You fill in six steps:
+
+| Step | What you set |
+|---|---|
+| When | On a schedule (like weekdays at 2:00 AM), after each commit, or only when you run it |
+| Where | One project, a group of projects, every project, or none (research) |
+| Its job | What to do, in plain words, plus the model and effort |
+| Rules | Checks it always follows, like US English or no secrets in code |
+| May do | Read files, run commands, use the web, skills, or connectors. Read-only unless you give it more |
+| Results | Where its report goes and when to tell you |
+
+Click **Test run** to watch every step before it runs on its own, then turn it on.
+
+## Runs with the app closed
+
+On Windows, one Windows task starts AI Project Hub at each bot's time, runs what is due with only its tray icon, and quits. On a Mac, a launchd agent does the same while you're logged in. A run missed while the computer was off or asleep starts when it's back. On Windows you can let it wake the PC.
+
+## What keeps a scheduled run safe
+
+- A bot only reads until you allow more.
+- It never commits, pushes, deploys, or publishes. Those are blocked, not just discouraged.
+- A bot that may edit files works in its own git worktree, never on your working branch.
+- Files that look like secrets are always denied, and run logs have keys taken out.
+- Each run has a token limit (400K by default), all bots share a daily limit (3M by default), and quiet hours keep them off when you're using Claude yourself.
+- A bot that reviews commits skips the run when nothing new was committed, so it uses no tokens.
+
+## A script or a bot?
+
+|  | Script + cron or Task Scheduler | AI Project Hub bot |
+|---|---|---|
+| Cost | Free | Pro, $29 your first year |
+| Set up | Write and test the script yourself | Describe the job or pick a template |
+| What Claude may do | Whatever your flags allow | Read-only until you allow more; commit, push, and deploy always blocked |
+| Token limits | Build your own | Per run and per day |
+| Results | Log files | An inbox, with Fix with Claude |
+| Runs on | Your Claude plan | Your Claude plan, never an API key |
+| Full control of every flag | Yes | The common ones, picked for you |
+
+## Ideas for bots
+
+- **Code reviewer:** reads the commits since its last run every night and reports problems.
+- **Secrets watch:** checks new code for keys and passwords.
+- **Topic researcher:** searches the web for news on a topic each week and writes a short report.
+- **House rules check:** makes sure new text follows your style, like US English.
+
+---
+
+# Manage all your Claude Code sessions in one place
+
+URL: https://getaiprojecthub.com/guides/manage-claude-code-sessions/
+
+AI Project Hub lists every Claude Code session on your computer, the ones started in the Claude desktop app and the ones started in a terminal, grouped by project folder, with your claude.ai chats and Projects beside them. You can search, rename, star, archive, and reply to any of them from one window.
+
+## Why threads get lost
+
+Claude Code keeps each session as a transcript in its own folder, the Claude desktop app keeps its own list, and claude.ai chats live online. After a few weeks of work across several projects, finding the thread where something was settled means opening all three.
+
+## One list, by project
+
+The Projects page in AI Project Hub reads all of them:
+
+- **Claude Code sessions from the Claude app**, with their titles, stars, and archive.
+- **Sessions started in a terminal**, from Claude Code's own transcripts.
+- **claude.ai chats and Projects**, live, after one sign-in to claude.ai (or from a Claude data export).
+- **Groups from the Claude app's sidebar**, as a menu, in the app's own order.
+
+A project is where a thread lives: a code folder or a claude.ai Project. Every folder you have worked in with Claude Code is added by itself. Search covers titles; All threads and Starred sit at the top.
+
+## Continue any thread
+
+Open a thread to read it as a conversation, with each run of tool calls folded into one line you can open. The reply box continues the same session, so the Claude app shows the reply after a refresh. For each message pick what Claude may do, the model, and the effort. When Claude asks to do something, a popup lets you allow it, always allow it, or say no.
+
+## Keep it tidy without touching Claude's files
+
+Rename, star, and archive are kept by AI Project Hub, so the Claude app's own records never change. A project can take a friendlier name too; its folder is never renamed. Right-click anything for what you can do with it.
+
+## Organize by client with groups
+
+Put threads, chats, folders, and files for one client or product in a group, and give it a shared brain so Claude starts each message with the background. See [how the shared brain works](https://getaiprojecthub.com/guides/shared-memory-for-claude/).
+
+## Is it included in Free?
+
+Yes. Your Claude Code threads and claude.ai chats, with replies, are in the Free version, on one computer.
+
+---
+
+# Give Claude a memory that spans threads and projects
+
+URL: https://getaiprojecthub.com/guides/shared-memory-for-claude/
+
+Claude starts each new thread without what you decided in the last one. CLAUDE.md gives Claude Code the notes for one project, and a claude.ai Project gives chats shared knowledge. A group brain in AI Project Hub spans several projects and your claude.ai chats, is kept current by a keeper you approve, and is sent with every Claude Code message and bot run AI Project Hub starts in that group.
+
+## Three ways to give Claude background
+
+|  | CLAUDE.md | claude.ai Project knowledge | AI Project Hub group brain |
+|---|---|---|---|
+| Reaches | Claude Code in that folder | Chats in that Project | Claude Code messages and bot runs started from AI Project Hub in the group |
+| Covers | One project | One Project | Several projects, threads, and claude.ai chats |
+| Kept current by | You, by hand | You, by hand | A keeper that proposes updates you apply |
+| Lives in | Your repository | claude.ai | Your computer, never in a repository |
+
+They work together. Keep build steps and code rules in CLAUDE.md; use the brain for what crosses projects: decisions, how the pieces connect, and what is going on now.
+
+## What a brain holds
+
+One Markdown page with four parts:
+
+- **About:** what the group is for.
+- **Decisions and rules:** what was agreed, so it isn't argued again.
+- **How the pieces connect:** which project talks to which.
+- **Now:** what is in progress.
+
+It is kept short so it doesn't crowd Claude's context, and you can edit it like any page.
+
+## How it stays current
+
+1. **Catch up.** A new brain reads what the group already holds: each project's notes and history, the group's threads and chats, and bot reports. Deep research reads more, for a larger group, and asks first because it uses more tokens.
+2. **The keeper.** Every day, every week, or when you ask, it reads what happened (commits, reports, threads) and proposes a new Now section and new decisions.
+3. **You approve.** Apply or dismiss each proposal, or let it apply on its own.
+
+## What it does not do
+
+- Messages you send from the Claude app or a terminal don't get the brain; only those sent from AI Project Hub do. Nothing is written into your projects.
+- Messages sent to claude.ai don't carry it, though the keeper reads the group's chats.
+
+## Try it on Free
+
+The Free version includes 1 group with its brain. Pro has unlimited groups.
+
+---
+
+# Use Claude Code from your laptop on your desktop's projects
+
+URL: https://getaiprojecthub.com/guides/claude-code-on-two-computers/
+
+Link your laptop to your desktop in AI Project Hub and the laptop shows the desktop's projects, threads, groups, and bots, live. Claude keeps working in the desktop's folders on its Claude plan, nothing is copied to the laptop, and everything between the two is encrypted end to end.
+
+## Why not just sync the folders?
+
+Claude Code's threads are tied to the folder and computer they started on. Syncing project folders with a cloud drive doesn't bring the threads, the Claude app's records, or a running answer with it, and two computers editing the same folder can clash.
+
+## How linking works
+
+1. On the computer with your projects, open Settings, Devices and pick **Primary device**. Keep AI Project Hub open or in the tray there.
+2. On your laptop, signed in to the same account, pick **Linked device**, name it, and pick the primary. It shows a number.
+3. The primary asks **Link a new device?** with the same number. Check they match and link it.
+
+That's once. After that the laptop connects by itself whenever both are on.
+
+## What you can do from the laptop
+
+- Read and reply in the desktop's threads, with Claude working on the desktop.
+- See and change groups, brains, and bots.
+- Open a file Claude mentions; the laptop opens a copy.
+
+Things that would open a window on the desktop's screen, like File Explorer or a sign-in, aren't available from the laptop, and bots run only on the primary.
+
+## Private between your devices
+
+Each message is encrypted on one device with a key only those two devices can work out (ECDH and AES-256-GCM), so our server passes it along without being able to read it.
+
+## What it needs
+
+- Pro, which includes 2 devices. Each device past 2 is $5 a year.
+- The desktop on, with AI Project Hub open or in the tray (the menu bar on a Mac).
+
+---
+
+# Questions about pricing and plans
+
+URL: https://getaiprojecthub.com/pricing/#faq
+
+## Do I need a Claude plan?
+
+Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your computer under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.
+
+## I mostly use claude.ai. Is it for me?
+
+Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.
+
+## How does the holiday price work?
+
+Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.
+
+## Is there a free version?
+
+Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund.
+
+## What happens if my Pro plan ends?
+
+Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. The computer you added first keeps working, and you can switch to another.
+
+## What are the two devices?
+
+Pro works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on. Free works on one.
+
+## Can I use more than two devices?
+
+Yes, with Pro and the add-on: $5 a year for each device past the two Pro includes. Pick it when you subscribe, or add it any time from the app or your account page. Added part way through a year, you pay only for the months left, counting the one you're in, and it renews with Pro. Take one off and it works until your renewal, with no refund for the rest of that year.
+
+## Is this allowed under Anthropic's terms? Will it affect my Claude account?
+
+AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do.
+
+## Is there a Mac version?
+
+Yes. AI Project Hub runs on Windows 10 and 11 and on Mac. Your account page offers the download for your computer, on Free or Pro.
+
+## Where does my data live?
+
+On your computer. Projects, threads, groups, brains, bots, and reports stay there. Our server keeps only your account, plan, devices, and teams. When your laptop works on your desktop, everything between them is encrypted end to end.
+
+## What if my desktop is off?
+
+Your laptop can't reach it until it's back on, since your work and Claude Code run on the desktop. Scheduled bots run whenever the desktop is on, even with AI Project Hub closed, and a missed run starts when it's back.
+
+## Can I share threads with someone else?
+
+Yes, with Pro. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan. The people you invite need Pro too.

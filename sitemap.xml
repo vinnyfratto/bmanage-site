@@ -2,7 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://getaiprojecthub.com/</loc></url>
   <url><loc>https://getaiprojecthub.com/pricing/</loc></url>
-  <url><loc>https://getaiprojecthub.com/contact/</loc></url>
   <url><loc>https://getaiprojecthub.com/privacy.html</loc></url>
   <url><loc>https://getaiprojecthub.com/terms.html</loc></url>
+  <url><loc>https://getaiprojecthub.com/contact/</loc></url>
+  <url><loc>https://getaiprojecthub.com/features/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/getting-started/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/schedule-claude-code/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/manage-claude-code-sessions/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/shared-memory-for-claude/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://getaiprojecthub.com/guides/claude-code-on-two-computers/</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

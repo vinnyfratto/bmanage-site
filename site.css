@@ -645,3 +645,29 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .del-confirm .row-btns { justify-content: flex-start; margin-top: 10px; }
 .btn-danger { background: #b42318; color: #fff; border-color: #b42318; }
 .btn-danger:hover { background: #912018; border-color: #912018; }
+
+/* Features and the guides (Dec 2): long-form pages from _guides.py, inside .legal .prose */
+.guide .answer { font-size: 18px; color: var(--ink); background: #f3f7fd; border-left: 4px solid var(--navy); border-radius: 0 8px 8px 0; padding: 18px 22px; margin: 6px 0 28px; }
+.guide h2 { scroll-margin-top: 120px; }
+.guide code { font-family: Consolas, 'Cascadia Mono', monospace; font-size: .92em; background: #eef2f7; padding: 1px 6px; border-radius: 4px; color: var(--ink); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 20px; }
+@media (max-width: 640px) { .guide table { display: block; overflow-x: auto; font-size: 14px; } }
+.guide th, .guide td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e5e9f0; vertical-align: top; color: #4b5563; }
+.guide thead th { background: #f6f8fb; color: var(--ink); font-weight: 600; }
+.guide tbody td:first-child { color: var(--ink); font-weight: 500; }
+.guide figure { margin: 18px 0 24px; }
+.guide figure img { width: 100%; height: auto; border: 1px solid #e5e9f0; border-radius: 8px; }
+.guide figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; text-align: center; }
+.g-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 40px; padding: 24px; border: 1px solid #e5e9f0; border-top: 3px solid var(--navy); border-radius: 10px; background: #fff; }
+.g-cta > div { flex: 1 1 280px; }
+.g-cta b { display: block; font-size: 19px; color: var(--ink); }
+.g-cta span { color: #4b5563; font-size: 15px; }
+.prose .g-cta a.btn { color: #fff; text-decoration: none; }
+.prose .g-cta .g-link { font-weight: 500; }
+.g-rel-h { max-width: 760px; margin: 56px auto 16px; font-size: 22px; }
+.g-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 1000px; margin: 0 auto; }
+.g-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid #e5e9f0; border-radius: 10px; background: #fff; box-shadow: 0 3px 10px rgba(12,25,48,0.06); transition: border-color .15s, transform .15s; }
+.g-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.g-card b { font-size: 18px; line-height: 1.3; color: var(--ink); }
+.g-card span { color: #4b5563; font-size: 14.5px; flex: 1; }
+.g-card em { font-style: normal; color: var(--blue); font-weight: 500; font-size: 14.5px; }

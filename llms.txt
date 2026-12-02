@@ -1,0 +1,41 @@
+# AI Project Hub
+
+> AI Project Hub is a desktop app for Claude Code on Windows and Mac. It keeps every Claude Code thread and claude.ai chat in one window, gives each group of projects a shared brain that Claude reads, runs Claude Code bots on a schedule, and lets a laptop work on a desktop's projects. It runs on the person's own Claude Pro or Max plan. Made by VC Innovations Group, LLC.
+
+## Key facts
+
+- **What it is:** a desktop app for Windows 10, Windows 11, and macOS that sits on top of Anthropic's Claude Code. It is not made by Anthropic.
+- **Who it's for:** people who use Claude Code and claude.ai every day across several projects or clients: developers, designers, and small teams.
+- **Threads:** lists every Claude Code session (from the Claude desktop app and the terminal) and claude.ai chat and Project in one window, by project, and replies to them.
+- **Groups and shared brain:** a group collects projects, threads, chats, bots, and files for one client or product. Its brain (About, Decisions and rules, How the pieces connect, Now) is sent with every Claude Code message and bot run AI Project Hub starts in the group, and a keeper proposes updates you approve.
+- **Bots:** Claude Code with one job, run on a schedule, after each commit, or by hand, even with the app closed. Read-only by default; commit, push, deploy, and publish are always blocked; edits happen in a separate git worktree; token limits per run (400K default) and per day (3M default).
+- **Two devices:** a laptop works on the desktop's projects live, encrypted end to end; nothing is copied.
+- **Teams and sharing:** share groups and projects with view or edit access; nobody needs a Claude Team or Enterprise plan.
+- **Runs on:** the person's own Claude Pro or Max plan through Claude Code. Never an API key; AI Project Hub never charges for AI.
+- **Privacy:** projects, threads, brains, bots, and reports stay on the person's computer. The server keeps the account, plan, devices, and teams.
+- **Pricing (USD):** Free ($0, no time limit: threads and chats, 1 group with its brain, one computer, bots can be built but not run). Pro ($29 for the first year when you sign up by January 31, 2027, then $39 a year; bots, unlimited groups, Teams and sharing, 2 devices, extra devices $5 a year each; 30-day money-back guarantee). Enterprise (priced per company: a dedicated server, admin controls, invoice billing).
+- **Company:** VC Innovations Group, LLC (https://vcinnovationsgroup.com/). Support: support@vcinnovationsgroup.com.
+
+## Product
+
+- [AI Project Hub](https://getaiprojecthub.com/): Desktop app for Claude Code on Windows and Mac: every Code thread and claude.ai chat in one place, a shared brain per project, and bots that run on a schedule.
+- [Features](https://getaiprojecthub.com/features/): Every Claude Code thread and claude.ai chat in one window, groups with a shared brain, scheduled Claude Code bots, two linked devices, and sharing.
+- [AI Project Hub pricing](https://getaiprojecthub.com/pricing/): AI Project Hub is free to start. Pro is $29 your first year, then $39 a year: bots, unlimited groups, Teams, and two devices. Windows or Mac.
+
+## Guides
+
+- [Getting started with AI Project Hub](https://getaiprojecthub.com/guides/getting-started/): Set up AI Project Hub on Windows or Mac in a few minutes: make an account, connect Claude Code, add your claude.ai chats, then make your first group and bot.
+- [How to run Claude Code on a schedule (Windows and Mac)](https://getaiprojecthub.com/guides/schedule-claude-code/): Run Claude Code every night or after each commit on Windows or Mac, read-only by default, with token limits and one inbox. Compared with a cron script.
+- [How to manage all your Claude Code sessions and claude.ai chats in one place](https://getaiprojecthub.com/guides/manage-claude-code-sessions/): Every Claude Code session from the Claude app and the terminal, plus your claude.ai chats, in one list by project. Find, rename, and reply from one window.
+- [How to give Claude a memory across threads and projects](https://getaiprojecthub.com/guides/shared-memory-for-claude/): Stop re-explaining your project to Claude. CLAUDE.md, claude.ai Projects, and group brains compared for keeping decisions across threads and chats.
+- [How to use Claude Code on your laptop with your desktop's projects](https://getaiprojecthub.com/guides/claude-code-on-two-computers/): Continue your desktop's Claude Code threads from your laptop, live and encrypted end to end, without copying projects or syncing folders. Windows and Mac.
+
+## Company and policies
+
+- [Contact us](https://getaiprojecthub.com/contact/): Questions about AI Project Hub, billing, or a problem with the app? Write to us and we reply within one business day.
+- [Privacy Statement](https://getaiprojecthub.com/privacy.html): How VC Innovations Group, LLC collects, uses, discloses, and protects personal information for AI Project Hub and its other applications.
+- [Terms of Service](https://getaiprojecthub.com/terms.html): The Terms of Service for AI Project Hub and the other applications of VC Innovations Group, LLC.
+
+## Optional
+
+- [Everything above in one file](https://getaiprojecthub.com/llms-full.txt): the key facts, pricing questions, and every guide as Markdown.

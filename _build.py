@@ -14,8 +14,49 @@ GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M2
 GITHUB = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#313131" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>'
 
 
-def head(title, desc, robots=''):
-    robots = f'\n  <meta name="robots" content="{robots}" />' if robots else ''
+SITE = 'https://getaiprojecthub.com'
+SOCIAL = SITE + '/assets/brand/social-card.png'  # 1200x630, made by _make-images.py
+ORG = {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'VC Innovations Group, LLC', 'url': 'https://vcinnovationsgroup.com/',
+       'logo': SITE + '/assets/brand/logo-mark-512.png', 'email': EMAIL,
+       'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': EMAIL, 'url': SITE + '/contact/', 'availableLanguage': 'English'}}
+WEBSITE = {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'AI Project Hub', 'url': SITE + '/', 'inLanguage': 'en-US', 'publisher': {'@id': SITE + '/#org'}}
+
+
+def ld_json(path, title, desc, extra=()):
+    """The page's structured data (schema.org JSON-LD): who we are, the site, this page, its breadcrumb, and extras."""
+    import json
+    url = SITE + path
+    web = {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'name': title, 'description': desc, 'inLanguage': 'en-US',
+           'isPartOf': {'@id': SITE + '/#website'}, 'publisher': {'@id': SITE + '/#org'}, 'primaryImageOfPage': SOCIAL}
+    if path != '/':
+        crumbs = [('Home', '/')] + [(c[0], c[1]) for c in CRUMBS.get(path, [(title.split(' · ')[0], path)])]
+        web['breadcrumb'] = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(crumbs)]}
+    graph = [ORG, WEBSITE, web] + list(extra)
+    return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
+CRUMBS = {}  # path -> [(name, path)] past Home, when the title alone isn't the right name
+
+
+def head(title, desc, robots='', path='/', ld=()):
+    indexed = 'noindex' not in robots
+    robots = robots or 'index, follow, max-image-preview:large, max-snippet:-1'
+    url = SITE + path
+    seo = f'''
+  <link rel="canonical" href="{url}" />
+  <meta property="og:site_name" content="AI Project Hub" />
+  <meta property="og:url" content="{url}" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI Project Hub: a shared brain for your Claude projects, on a desktop, a tablet, and a laptop" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{title}" />
+  <meta name="twitter:description" content="{desc}" />
+  <meta name="twitter:image" content="{SOCIAL}" />
+  <link rel="alternate" type="text/plain" title="AI Project Hub for AI assistants (llms.txt)" href="/llms.txt" />
+  {ld_json(path, title, desc, ld)}''' if indexed else ''
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,11 +65,13 @@ def head(title, desc, robots=''):
   <!-- Google Search Console: proves getaiprojecthub.com is ours (needed for Google sign-in brand verification). Keep it. -->
   <meta name="google-site-verification" content="gZs-N-mG1hgnbAYeKJ3I3-_aKPQKovTtpEwuGJue6WQ" />
   <title>{title}</title>
-  <meta name="description" content="{desc}" />{robots}
+  <meta name="description" content="{desc}" />
+  <meta name="robots" content="{robots}" />
+  <meta name="theme-color" content="#081529" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://getaiprojecthub.com/assets/brand/logo-mark-512.png" />
+  <meta property="og:image" content="{SOCIAL}" />{seo}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/assets/brand/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png" />
@@ -36,8 +79,8 @@ def head(title, desc, robots=''):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
-  <script src="/assets/bm-config.js"></script>
-  <script src="/assets/bm-track.js"></script>
+  <script src="/assets/bm-config.js" defer></script>
+  <script src="/assets/bm-track.js" defer></script>
   <script type="module" src="/assets/bm-auth.js"></script>
 </head>
 <body>
@@ -124,8 +167,8 @@ import time
 BUILD = time.strftime('%Y%m%d%H%M')
 
 
-def new_head(title, desc, robots=''):
-    h = head(title, desc, robots)
+def new_head(title, desc, robots='', path='/', ld=()):
+    h = head(title, desc, robots, path, ld)
     h = h.replace('family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400', 'family=Heebo:wght@400;500;600;700;800')
     # a new build changes the address, so browsers fetch the new styles and script instead of an old saved copy
     h = h.replace('href="/style.css"', f'href="/site.css?v={BUILD}"')
@@ -143,7 +186,7 @@ def ticker():
 
 
 def new_header(on=''):
-    links = [('/', 'Home', 'home'), ('/#groups', 'Features', 'features'), ('/pricing/', 'Pricing', 'pricing'), ('/pricing/#faq', 'Questions', 'faq'), ('/privacy.html', 'Privacy', 'privacy')]
+    links = [('/', 'Home', 'home'), ('/features/', 'Features', 'features'), ('/guides/', 'Guides', 'guides'), ('/pricing/', 'Pricing', 'pricing'), ('/pricing/#faq', 'Questions', 'faq')]
     nav = ''.join(f'<a href="{h}"{" class=\"on\"" if k == on else ""}>{l}</a>' for h, l, k in links)
     mnav = ''.join(f'<a href="{h}">{l}</a>' for h, l, k in links)
     return f'''
@@ -197,9 +240,9 @@ NEW_FOOTER = f'''
   <div class="wrap">
     <div class="f-grid">
       <div><img src="/assets/brand/logo-dark.svg" alt="AI Project Hub" width="273" height="64" /><p>A desktop app for Claude, by VC Innovations Group, LLC.</p></div>
-      <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/#groups">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
-      <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy Statement</a><a href="/terms.html">Terms of Service</a></div>
-      <div><h4>Contact</h4><a href="/contact/">Contact us</a></div>
+      <div><h4>AI Project Hub</h4><a href="/">Overview</a><a href="/features/">Features</a><a href="/pricing/">Pricing</a><a href="/account/">Your account</a></div>
+      <div><h4>Guides</h4><a href="/guides/getting-started/">Getting started</a><a href="/guides/schedule-claude-code/">Run Claude Code on a schedule</a><a href="/guides/manage-claude-code-sessions/">Manage Claude Code sessions</a><a href="/guides/shared-memory-for-claude/">A shared memory for Claude</a><a href="/guides/claude-code-on-two-computers/">Claude Code on two computers</a></div>
+      <div><h4>Company</h4><a href="https://vcinnovationsgroup.com/">vcinnovationsgroup.com</a><a href="/privacy.html">Privacy Statement</a><a href="/terms.html">Terms of Service</a><a href="/contact/">Contact us</a></div>
     </div>
     <div class="f-bottom"><span>&copy; 2026 VC Innovations Group, LLC. All rights reserved.</span><span>AI Project Hub</span></div>
     <p class="legal-line">Not affiliated with Anthropic. Claude is a trademark of Anthropic, PBC.</p>
@@ -211,13 +254,19 @@ NEW_FOOTER = f'''
 '''
 
 
-def page(path, title, desc, body, on='', robots='', legacy=False):
+PUBLIC = []  # the pages search engines and AI assistants should find (sitemap.xml, llms.txt)
+
+
+def page(path, title, desc, body, on='', robots='', legacy=False, ld=(), lastmod=''):
     full = os.path.join(D, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    url = '/' + path.replace('index.html', '')
+    if 'noindex' not in robots:
+        PUBLIC.append((url, title, desc, lastmod))
     if legacy:  # the internal pricing matrix keeps the old look (style.css)
-        html = head(title, desc, robots) + header(on) + body + FOOTER
+        html = head(title, desc, robots, url, ld) + header(on) + body + FOOTER
     else:
-        html = new_head(title, desc, robots) + '<div class="sitebar">\n' + ticker() + new_header(on).rstrip() + '\n</div>\n' + STUCK + body + NEW_FOOTER
+        html = new_head(title, desc, robots, url, ld) + '<div class="sitebar">\n' + ticker() + new_header(on).rstrip() + '\n</div>\n' + STUCK + body + NEW_FOOTER
     io.open(full, 'w', encoding='utf-8', newline='\n').write(html)
 
 
@@ -332,6 +381,31 @@ def compare_table():
       </div>'''
 
 
+# ---------- structured data: the app (home, pricing, features) ----------
+import datetime
+APP = {
+    '@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': 'AI Project Hub', 'url': SITE + '/',
+    'applicationCategory': 'DeveloperApplication', 'applicationSubCategory': 'Claude Code desktop app',
+    'operatingSystem': 'Windows 10, Windows 11, macOS',
+    'description': 'A desktop app for Claude Code and claude.ai: every Claude Code thread and claude.ai chat in one window, groups with a shared brain Claude reads, bots that run Claude Code on a schedule, two linked devices, and sharing. Runs on your own Claude Pro or Max plan.',
+    'softwareRequirements': 'Claude Code and a Claude Pro or Max plan',
+    'image': SOCIAL, 'screenshot': [SITE + '/assets/shots/hero-devices.png', SITE + '/assets/shots/bot-flow.png', SITE + '/assets/shots/laptop-large.png'],
+    'publisher': {'@id': SITE + '/#org'}, 'author': {'@id': SITE + '/#org'},
+    'featureList': ['Every Claude Code session from the Claude app and the terminal in one list', 'claude.ai chats and Projects, live, with replies',
+                    'Groups of projects, threads, chats, bots, and files', 'A shared brain per group, kept current by a keeper you approve',
+                    'Bots that run Claude Code on a schedule or after each commit, read-only by default', 'Runs with the app closed',
+                    'Token limits per run and per day', 'Two linked devices, encrypted end to end', 'Teams and sharing with view or edit access'],
+    'offers': [
+        {'@type': 'Offer', 'name': 'Free', 'price': '0', 'priceCurrency': 'USD', 'url': SITE + '/pricing/', 'availability': 'https://schema.org/InStock'},
+        {'@type': 'Offer', 'name': 'Pro, first year (holiday price)', 'price': str(PRO_SALE), 'priceCurrency': 'USD', 'url': SITE + '/pricing/',
+         'availability': 'https://schema.org/InStock', 'priceValidUntil': datetime.datetime.strptime(SALE_ENDS, '%B %d, %Y').date().isoformat(),
+         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': str(PRO_SALE), 'priceCurrency': 'USD', 'billingDuration': 'P1Y', 'unitText': 'year'}},
+        {'@type': 'Offer', 'name': 'Pro', 'price': str(PRO_YEAR), 'priceCurrency': 'USD', 'url': SITE + '/pricing/', 'availability': 'https://schema.org/InStock',
+         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': str(PRO_YEAR), 'priceCurrency': 'USD', 'billingDuration': 'P1Y', 'unitText': 'year'}},
+    ],
+}
+
+
 # ---------- home ----------
 # The home page is its own design (Vinny, Nov 28: the Virtuware template's layout, mocked up in _Mockups/virtuware/):
 # _home.html holds its styles and body; the prices, dates, and email come from the constants at the top.
@@ -339,9 +413,14 @@ HOME = io.open(os.path.join(D, '_home.html'), encoding='utf-8').read().replace('
 for k, v in {'SALE': PRO_SALE, 'YEAR': PRO_YEAR, 'ENDS_NB': SALE_ENDS.replace(' ', '&nbsp;'), 'ENDS': SALE_ENDS, 'REFUND': REFUND_DAYS, 'EMAIL': EMAIL}.items():
     HOME = HOME.replace('{{' + k + '}}', str(v))
 assert '{{' not in HOME
-page('index.html', 'AI Project Hub · A shared brain for your Claude projects, on two machines',
-     f'AI Project Hub is a desktop app for Claude Code, on Windows and Mac. Link projects in groups so Code threads and claude.ai chats feed one shared brain, work on the same code from your desktop or laptop, and build bots by drawing them. Free to start; Pro is ${PRO_SALE} for your first year through {SALE_ENDS}.',
-     HOME, 'home')
+HOME = HOME.replace('<div class="hero-shot"><img src="/assets/shots/hero-devices.png"', '<div class="hero-shot"><picture><source srcset="/assets/shots/hero-devices.webp" type="image/webp" /><img fetchpriority="high" src="/assets/shots/hero-devices.png"', 1)
+HOME = HOME.replace('width="1080" height="724" /></div>', 'width="1080" height="724" /></picture></div>', 1)
+HOME = HOME.replace('<div class="offset-img"><img src="/assets/shots/laptop-large.png"', '<div class="offset-img"><picture><source srcset="/assets/shots/laptop-large.webp" type="image/webp" /><img src="/assets/shots/laptop-large.png"', 1)
+HOME = HOME.replace('width="995" height="651" loading="lazy" /></div>', 'width="995" height="651" loading="lazy" /></picture></div>', 1)
+assert HOME.count('<picture>') == 2
+page('index.html', 'AI Project Hub · A shared brain for Claude Code and claude.ai',
+     'Desktop app for Claude Code on Windows and Mac: every Code thread and claude.ai chat in one place, a shared brain per project, and bots that run on a schedule.',
+     HOME, 'home', ld=[APP])
 
 # ---------- pricing ----------
 PROMO_BAND = HOME[HOME.index('<section class="promo">'):HOME.index('</section>', HOME.index('<section class="promo">')) + 10].replace('href="#pricing"', 'href="/account/signup/?plan=pro"')
@@ -361,9 +440,12 @@ FAQ = [
     ('What if my desktop is off?', "Your laptop can't reach it until it's back on, since your work and Claude Code run on the desktop. Scheduled bots run whenever the desktop is on, even with AI Project Hub closed, and a missed run starts when it's back."),
     ('Can I share threads with someone else?', 'Yes, with Pro. Invite people by email and share threads, projects, and groups with them. Nobody needs a business Claude account; each person uses their own Claude plan. The people you invite need Pro too.'),
 ]
+import re as _re
+FAQ_LD = {'@type': 'FAQPage', '@id': SITE + '/pricing/#faq', 'mainEntity': [
+    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': _re.sub('<[^>]+>', '', a)}} for q, a in FAQ]}
 FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))
 
-page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub is free to start. Pro is ${PRO_SALE} for your first year through {SALE_ENDS}, then ${PRO_YEAR} a year, with bots, unlimited groups, Teams, and up to two devices, Windows or Mac. Enterprise adds a dedicated server for your company.',
+page('pricing/index.html', 'AI Project Hub pricing · Free, Pro, and Enterprise', f'AI Project Hub is free to start. Pro is ${PRO_SALE} your first year, then ${PRO_YEAR} a year: bots, unlimited groups, Teams, and two devices. Windows or Mac.',
      page_hero('Pricing', 'Start free. Upgrade when you\'re ready.',
                'Free is for getting to know AI Project Hub on one computer. Pro adds running bots, unlimited groups, Teams, and a second device. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
                PLANS) + f'''
@@ -390,7 +472,7 @@ page('pricing/index.html', 'Pricing · AI Project Hub', f'AI Project Hub is free
 </section>
 
 {PROMO_BAND}
-''', 'pricing')
+''', 'pricing', ld=[{'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': 'AI Project Hub', 'operatingSystem': APP['operatingSystem'], 'applicationCategory': APP['applicationCategory'], 'offers': APP['offers']}, FAQ_LD])
 
 # ---------- privacy ----------
 # From "20261128-VC_Innovations_Group_Privacy_Statement.docx" (Vinny, Nov 28). Keep it word for word with that document.
@@ -650,7 +732,7 @@ page('account/signup/index.html', 'Create your AI Project Hub account', 'Create 
     <p class="acct-links" id="su-login">Already have an account? <a href="/account/login/" data-keep-query>Log in</a></p>
   </div>
   </main>
-''')
+''', robots='noindex, follow')
 
 # ---------- account: log in ----------
 page('account/login/index.html', 'Log in to AI Project Hub', 'Log in to your AI Project Hub account.', f'''
@@ -671,7 +753,7 @@ page('account/login/index.html', 'Log in to AI Project Hub', 'Log in to your AI 
     <p class="acct-links"><a href="/account/reset/">Forgot password?</a><span class="sep">·</span>New here? <a href="/account/signup/" data-keep-query>Create an account</a></p>
   </div>
   </main>
-''')
+''', robots='noindex, follow')
 
 # ---------- account: reset ----------
 page('account/reset/index.html', 'Reset your AI Project Hub password', 'Reset the password for your AI Project Hub account.', f'''
@@ -693,7 +775,7 @@ page('account/reset/index.html', 'Reset your AI Project Hub password', 'Reset th
     <p class="acct-links"><a href="/account/login/">Back to log in</a></p>
   </div>
   </main>
-''')
+''', robots='noindex, follow')
 
 # ---------- contact (Nov 29): the form sends from our server (Edge Function site-contact) to support@, Reply-To the person ----------
 page('contact/index.html', 'Contact us · AI Project Hub', 'Questions about AI Project Hub, billing, or a problem with the app? Write to us and we reply within one business day.', f'''
@@ -848,7 +930,53 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
     </div>
   </div>
   </main>
-''')
+''', robots='noindex, follow')
+# ---------- Features and the guides (_guides.py) ----------
+from _guides import GUIDES, UPDATED as G_UPDATED, UPDATED_ISO as G_ISO
+GBY = {g['path']: g for g in GUIDES}
+
+
+def gfill(t):
+    return t.replace('${PRO_SALE}', f'${PRO_SALE}').replace('${PRO_YEAR}', f'${PRO_YEAR}')
+
+
+def gcard(path):
+    g = GBY[path]
+    return f'<a class="g-card" href="{path}"><b>{g["h1"]}</b><span>{gfill(g["desc"])}</span><em>Read the guide &rarr;</em></a>'
+
+
+for g in GUIDES:
+    CRUMBS[g['path']] = [('Guides', '/guides/'), (g['h1'], g['path'])] if g.get('section') else [(g['nav'], g['path'])]
+    desc = gfill(g['desc'])
+    if g.get('index'):
+        article = '<div class="g-cards">' + ''.join(gcard(x['path']) for x in GUIDES if x.get('section')) + '</div>'
+        ld = [{'@type': 'CollectionPage', '@id': SITE + g['path'] + '#list', 'name': g['h1'], 'url': SITE + g['path'],
+               'hasPart': [{'@type': 'TechArticle', 'name': x['h1'], 'url': SITE + x['path']} for x in GUIDES if x.get('section')]}]
+        hero = page_hero(g['kicker'], g['h1'], gfill(g['answer']))
+    else:
+        related = ''.join(gcard(r) for r in g['related'])
+        rel = '<h2 class="g-rel-h">Related guides</h2><div class="g-cards">' + related + '</div>' if related else ''
+        article = f'''<div class="prose guide">
+        <p class="meta">Updated {G_UPDATED} &middot; By the AI Project Hub team at VC Innovations Group, LLC</p>
+        <p class="answer">{gfill(g["answer"])}</p>
+{gfill(g["body"])}
+        <div class="g-cta"><div><b>Try AI Project Hub free</b><span>Windows or Mac. No card needed. Pro is ${PRO_SALE} your first year, with a {REFUND_DAYS}-day money-back guarantee.</span></div><a class="btn btn-blue" href="/account/signup/">Start free</a><a class="g-link" href="/pricing/">See pricing</a></div>
+      </div>
+      {rel}'''
+        ld = [{'@type': 'TechArticle', '@id': SITE + g['path'] + '#article', 'headline': g['h1'], 'description': desc, 'url': SITE + g['path'],
+               'datePublished': G_ISO, 'dateModified': G_ISO, 'inLanguage': 'en-US', 'image': SOCIAL,
+               'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}, 'about': {'@id': SITE + '/#app'},
+               'mainEntityOfPage': {'@id': SITE + g['path'] + '#page'}}]
+        hero = page_hero(g['kicker'], g['h1'])
+    page(g['path'].strip('/') + '/index.html', g['title'], desc, hero + f'''
+<section class="legal">
+  <div class="wrap">
+      {article}
+  </div>
+</section>
+''', 'features' if g['path'] == '/features/' else 'guides', ld=ld, lastmod=G_ISO)
+
+
 # ---------- pricing matrix for Chris (internal: not linked, not indexed) ----------
 page('PricingMatrixForChris/index.html', 'AI Project Hub pricing matrix (draft)', 'Internal draft: AI Project Hub plans and prices next to similar tools.',
      io.open(os.path.join(D, '_pricing-matrix.html'), encoding='utf-8').read(), robots='noindex, nofollow', legacy=True)
@@ -856,11 +984,7 @@ page('PricingMatrixForChris/index.html', 'AI Project Hub pricing matrix (draft)'
 os.makedirs(os.path.join(D, 'admin'), exist_ok=True)
 io.open(os.path.join(D, 'admin', 'index.html'), 'w', encoding='utf-8', newline='\n').write(
     io.open(os.path.join(D, '_admin.html'), encoding='utf-8').read().replace('{{BUILD}}', BUILD))
-# ---------- for search engines: the pages to list (not /admin, /account, or the internal pricing matrix) ----------
-PUBLIC = ['/', '/pricing/', '/contact/', '/privacy.html', '/terms.html']
-io.open(os.path.join(D, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'  <url><loc>https://getaiprojecthub.com{u}</loc></url>\n' for u in PUBLIC) + '</urlset>\n')
-io.open(os.path.join(D, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(
-    'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account/\nDisallow: /PricingMatrixForChris/\n\nSitemap: https://getaiprojecthub.com/sitemap.xml\n')
+# ---------- for search engines and AI assistants: sitemap.xml, robots.txt, llms.txt, llms-full.txt (_seo.py) ----------
+import _seo
+_seo.write(D, SITE, PUBLIC, GUIDES, gfill, FAQ, dict(PRO_SALE=PRO_SALE, PRO_YEAR=PRO_YEAR, SALE_ENDS=SALE_ENDS, REFUND_DAYS=REFUND_DAYS, DEVICE_YEAR=DEVICE_YEAR, EMAIL=EMAIL))
 print('built')
