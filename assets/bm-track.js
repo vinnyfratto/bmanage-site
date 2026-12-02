@@ -145,7 +145,15 @@ window.bmTrack = function () {};   // replaced below when tracking is on
     };
     if (!props.label && !props.href) return;
     posthog.capture('cta_click', props);
-    if (props.kind === 'download') toAds('download_click', props);
+    if (props.kind === 'download') {
+      toAds('download_click', props);
+      // tell the server (it emails the owner): a count of one click, no personal details
+      try {
+        var os = /\.dmg|dl-mac/i.test(href + ' ' + (el.id || '')) ? 'mac' : /\.exe|dl-win/i.test(href + ' ' + (el.id || '')) ? 'windows' : '';
+        if (os && window.BM_SUPABASE) fetch(window.BM_SUPABASE.url + '/functions/v1/site-download', { method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: window.BM_SUPABASE.key }, body: JSON.stringify({ os: os, page: location.pathname }) }).catch(function () {});
+      } catch (e) { /* never block a download */ }
+    }
   }, true);
 
   // ---- how far down a page they read ----

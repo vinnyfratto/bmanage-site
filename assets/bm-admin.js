@@ -113,9 +113,15 @@ function simple(title, rows, cols) {
     (rows || []).map((r) => `<tr>${cols.map((c) => `<td class="${c[2] ? 'n' : ''}">${c[2] ? fmt(r[c[1]]) : esc(c[3] ? c[3](r) : r[c[1]])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">Nothing yet.</td></tr>`}</tbody></table></div>`;
 }
 
+function cardsHtml(c) {
+  if (!c) return '';
+  const one = (label, x, sub) => `<div class="card"><h3>${label}</h3><div class="big">${fmt(x.range)}</div><div class="msg" style="margin-top:4px">${fmt(x.total)} all time${sub ? ' · ' + sub : ''}</div></div>`;
+  return `<div class="grid" style="margin-bottom:14px">${one('Downloads', c.downloads)}${one('Installs', c.installs)}${one('Accounts', c.accounts)}${one('Subscriptions', c.subscriptions, c.subscriptions.promo ? fmt(c.subscriptions.promo) + ' on a promo' : '')}</div>`;
+}
+
 function overviewHtml(d) {
   const t = d.totals;
-  return `<div class="grid">${stat('Visitors', fmt(t.visitors))}${stat('Page views', fmt(t.pageviews))}${stat('Visits', fmt(t.sessions))}${stat('Bounce rate', t.bounce_pct + '%')}${stat('Avg. visit', secs(t.avg_secs))}</div>
+  return cardsHtml(d.cards) + `<div class="grid">${stat('Visitors', fmt(t.visitors))}${stat('Page views', fmt(t.pageviews))}${stat('Visits', fmt(t.sessions))}${stat('Bounce rate', t.bounce_pct + '%')}${stat('Avg. visit', secs(t.avg_secs))}</div>
   <div class="card wide" style="margin-bottom:14px"><h3>Page views over time (Central time)</h3>${chart(d.trend, d.bucket)}</div>
   <div class="cols" style="margin-bottom:14px">
     ${funnelHtml(d.funnel || {})}
