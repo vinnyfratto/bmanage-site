@@ -100,12 +100,31 @@ function chart(trend, bucket) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Page views over time"><text x="0" y="12">${fmt(max)}</text><line x1="${L}" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#e2e8f0"/>${bars}</svg>`;
 }
 
+const NAMES = { oauth_started: 'Started Google/GitHub sign-up', signup_submitted: 'Submitted the sign-up form', login_completed: 'Logged in', checkout_started: 'Opened Stripe checkout',
+  promo_applied: 'Used a promo code', checkout_completed: 'Finished checkout', download_click: 'Clicked a download', contact_sent: 'Sent the contact form', pricing_view: 'Viewed pricing' };
+
+function funnelHtml(f) {
+  const steps = [['Visited', f.visited], ['Viewed pricing', f.pricing], ['Clicked a sign-up button', f.clicked_signup], ['Signed up', f.signed_up], ['Opened checkout', f.checkout], ['Paid or used a promo', f.paid]];
+  const top = Math.max(1, Number(steps[0][1] || 0));
+  return `<div class="card"><h3>Funnel (people)</h3><table><tbody>${steps.map(([l, v]) => `<tr><td>${l}<span class="b" style="width:${Math.min(100, Math.round(100 * Number(v || 0) / top))}%"></span></td><td class="n">${fmt(v)}</td><td class="n">${Math.round(100 * Number(v || 0) / top)}%</td></tr>`).join('')}</tbody></table></div>`;
+}
+function simple(title, rows, cols) {
+  return `<div class="card"><h3>${title}</h3><table><thead><tr>${cols.map((c) => `<th class="${c[2] ? 'n' : ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${
+    (rows || []).map((r) => `<tr>${cols.map((c) => `<td class="${c[2] ? 'n' : ''}">${c[2] ? fmt(r[c[1]]) : esc(c[3] ? c[3](r) : r[c[1]])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">Nothing yet.</td></tr>`}</tbody></table></div>`;
+}
+
 function overviewHtml(d) {
   const t = d.totals;
   return `<div class="grid">${stat('Visitors', fmt(t.visitors))}${stat('Page views', fmt(t.pageviews))}${stat('Visits', fmt(t.sessions))}${stat('Bounce rate', t.bounce_pct + '%')}${stat('Avg. visit', secs(t.avg_secs))}</div>
   <div class="card wide" style="margin-bottom:14px"><h3>Page views over time (Central time)</h3>${chart(d.trend, d.bucket)}</div>
+  <div class="cols" style="margin-bottom:14px">
+    ${funnelHtml(d.funnel || {})}
+    ${simple('Actions', d.conversions, [['Action', 'key', 0, (r) => NAMES[r.key] || r.key], ['People', 'visitors', 1], ['Times', 'count', 1]])}
+    ${simple('Campaigns: source / medium / campaign', d.sources, [['', 'key'], ['Visitors', 'visitors', 1], ['Views', 'pageviews', 1], ['Sign-ups', 'signups', 1], ['Paid', 'paid', 1]])}
+    ${simple('Button and link clicks', d.clicks, [['Button [kind]', 'key'], ['Clicks', 'clicks', 1], ['People', 'visitors', 1]])}
+  </div>
   <div class="cols">
-    ${table('Pages', d.pages, d)}${table('Entry pages', d.entries, d)}${table('Referrers', d.referrers, d)}${table('Campaigns', d.campaigns, d)}
+    ${table('Pages', d.pages, d)}${table('Entry pages', d.entries, d)}${table('Referrers', d.referrers, d)}${table('First touch (where they first came from)', d.first_touch, d)}${table('Campaigns', d.campaigns, d)}
     ${table('Countries', d.countries, d)}${table('Cities', d.cities, d)}${table('Devices', d.devices, d)}${table('Browsers', d.browsers, d)}${table('Systems', d.systems, d)}
   </div>`;
 }

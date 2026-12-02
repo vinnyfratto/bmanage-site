@@ -153,6 +153,7 @@ function initProviders() {
       const terms = document.querySelector('input[name="terms"]');
       if (terms && !terms.checked) { show(alertEl, 'error', 'Please accept the Terms to continue.'); return; }
       busy(btn, true, 'Opening ' + (btn.dataset.provider === 'github' ? 'GitHub' : 'Google') + '...');
+      window.bmTrack?.('oauth_started', { provider: btn.dataset.provider });
       const { error } = await supabase.auth.signInWithOAuth({
         provider: btn.dataset.provider,
         options: { redirectTo: SITE + nextTarget('/account/') },
@@ -205,6 +206,7 @@ function initSignup() {
     });
     busy(btn, false);
     if (error) { show(alertEl, 'error', friendly(error)); return; }
+    window.bmTrack?.('signup_submitted', { method: 'email', buying: buying() });
     if (data.session) { location.href = next; return; }
     showInbox(email);
   });
@@ -240,6 +242,7 @@ function initLogin() {
     const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get('email') || '').trim(), password: String(fd.get('password') || '') });
     busy(btn, false);
     if (error) { show(alertEl, 'error', friendly(error)); return; }
+    window.bmTrack?.('login_completed', { method: 'email' });
     location.href = nextTarget('/account/');
   });
 }
@@ -394,6 +397,7 @@ async function initAccount() {
   root.style.display = '';
   document.getElementById('bm-gate')?.remove();
   if (q.get('checkout') === 'done') {
+    window.bmTrack?.('checkout_completed', { via: q.get('via') === 'promo' ? 'promo' : 'stripe' });
     history.replaceState(null, '', '/account/');
     if (ent && ent.plan !== 'free') { showPaid(); return; }
     confirmPaid(readAcct);
@@ -590,7 +594,7 @@ function initProfile(user, acct) {
 export async function sendContact(payload) {
   try {
     const { data, error } = await supabase.functions.invoke('site-contact', { body: payload });
-    if (!error && data && data.ok) return { ok: true };
+    if (!error && data && data.ok) { window.bmTrack?.('contact_sent', { kind: payload && payload.kind }); return { ok: true }; }
     let msg = (data && data.error) || '';
     if (!msg && error && error.context && typeof error.context.json === 'function') {
       try { msg = (await error.context.json()).error || ''; } catch (_e) { /* not JSON */ }
@@ -686,7 +690,8 @@ function chooseDevices(root, count = 0) {
       busy(go, true, 'Setting up Pro...');
       const r = await callPromo(applied.code, true);
       if (r.error) { busy(go, false); applied = null; draw(); say(r.error, 'bad'); return; }
-      location.href = '/account/?checkout=done';
+      window.bmTrack?.('promo_applied', { code: applied.code });
+      location.href = '/account/?checkout=done&via=promo';
       return;
     }
     choose.hidden = true; card.classList.remove('choosing');
@@ -701,6 +706,7 @@ async function handoff(root, extra = 0) {
   root.style.display = 'none'; document.getElementById('bm-gate')?.remove();
   const card = document.getElementById('bm-handoff'), alertEl = document.getElementById('ho-alert'), actions = document.getElementById('ho-actions');
   drawSteps(2); card.hidden = false; card.classList.remove('failed'); actions.hidden = true; hide(alertEl);
+  window.bmTrack?.('checkout_started', { extra_devices: extra });
   const r = await callBilling('billing-checkout', { extra_devices: extra });
   if (r.url) { location.href = r.url; return; }
   card.classList.add('failed'); setText('ho-title', "Checkout didn't open");
