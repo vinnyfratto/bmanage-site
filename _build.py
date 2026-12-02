@@ -744,7 +744,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
         <span class="avatar" id="acct-avatar" aria-hidden="true"></span>
         <div><span class="kicker">My account</span><h1 id="acct-name"></h1><p class="acct-sub" id="acct-email"></p></div>
       </div>
-      <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a></nav>
+      <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a><a href="/admin/" id="nav-admin" hidden>Admin</a></nav>
       <div id="acct-alert" class="alert" role="status" aria-live="polite"></div>
 
       <section class="acct-sec" id="sec-profile">

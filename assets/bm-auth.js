@@ -489,6 +489,8 @@ function initProfile(user, acct) {
   const alertEl = document.getElementById('acct-alert');
   const where = prov === 'github' ? 'GitHub' : 'Google';
   setText('pf-email', user.email || '');
+  // the Admin tab shows only for the accounts in the server's bm_admins list (the page itself checks again)
+  supabase.rpc('bm_is_admin').then(({ data }) => { if (data === true) document.getElementById('nav-admin')?.removeAttribute('hidden'); });
   if (user.new_email) setText('pf-email-hint', `Waiting for you to confirm ${user.new_email}: open the link we sent there.`);
 
   // name

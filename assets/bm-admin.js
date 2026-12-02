@@ -31,8 +31,10 @@ async function init() {
   const c = await ask('check');
   if (!c.ok) {
     say(c.error === 'forbidden'
-      ? '<h2>Access denied</h2><p>This area is for AI Project Hub administrators only.</p><p><a href="/">Back to the site</a></p>'
+      ? `<h2>Access denied</h2><p>This area is for AI Project Hub administrators only.</p><p>You are signed in as <b>${esc(data.session.user.email || 'unknown')}</b>. <a href="#" id="sw">Sign out and use another account</a></p><p><a href="/">Back to the site</a></p>`
       : `<h2>Can't open admin</h2><p class="err">${esc(c.error || 'error')}</p>`);
+    const sw = document.getElementById('sw');
+    if (sw) sw.onclick = async (e) => { e.preventDefault(); await supabase.auth.signOut(); location.href = '/account/login/?next=/admin/'; };
     return;
   }
   try { localStorage.setItem('bm_internal', '1'); } catch { /* ignore */ }  // our own visits stay out of the numbers
