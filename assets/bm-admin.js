@@ -121,9 +121,10 @@ function cardsHtml(c) {
 
 function overviewHtml(d) {
   const t = d.totals;
-  return cardsHtml(d.cards) + `<div class="grid">${stat('Visitors', fmt(t.visitors))}${stat('Page views', fmt(t.pageviews))}${stat('Visits', fmt(t.sessions))}${stat('Bounce rate', t.bounce_pct + '%')}${stat('Avg. visit', secs(t.avg_secs))}</div>
+  return cardsHtml(d.cards) + `<div class="grid">${stat('Visitors', fmt(t.visitors))}${stat('Page views', fmt(t.pageviews))}${stat('Visits', fmt(t.sessions))}${stat('Typical visit', t.typical_n ? secs(t.typical_secs) : '–')}</div>
   <div class="card wide" style="margin-bottom:14px"><h3>Page views over time (Central time)</h3>${chart(d.trend, d.bucket)}</div>
-  <div class="cols" style="margin-bottom:14px">
+  ${simple('Longest visits (the middle visit lasts ' + (t.typical_n ? secs(t.typical_secs) : '–') + '; one-click visits left out)', d.longest, [['Time', 'secs', 0, (r) => secs(Number(r.secs))], ['Location', 'place'], ['Source', 'source'], ['Result', 'result']])}
+  <div class="cols" style="margin:14px 0">
     ${funnelHtml(d.funnel || {})}
     ${simple('Actions', d.conversions, [['Action', 'key', 0, (r) => NAMES[r.key] || r.key], ['People', 'visitors', 1], ['Times', 'count', 1]])}
     ${simple('Campaigns: source / medium / campaign', d.sources, [['', 'key'], ['Visitors', 'visitors', 1], ['Views', 'pageviews', 1], ['Sign-ups', 'signups', 1], ['Paid', 'paid', 1]])}
