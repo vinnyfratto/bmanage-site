@@ -100,7 +100,13 @@ window.bmTrack = function () {};   // replaced below when tracking is on
       if (pix.google) {
         var gg = { signup_submitted: 'sign_up', checkout_started: 'begin_checkout', download_click: 'generate_lead', pricing_view: 'view_item' }[name];
         if (gg) gtag('event', gg);
-        if (name === 'checkout_completed') gtag('event', 'purchase', { value: props.via === 'promo' ? 0 : 39, currency: 'USD' });
+        var L = ADS.googleLabels || {}, base = ADS.google + '/';
+        if (name === 'signup_submitted' && L.signup) gtag('event', 'conversion', { send_to: base + L.signup });
+        if ((name === 'download_click' || name === 'contact_sent') && L.lead) gtag('event', 'conversion', { send_to: base + L.lead });
+        if (name === 'checkout_completed') {
+          gtag('event', 'purchase', { value: props.via === 'promo' ? 0 : 39, currency: 'USD' });
+          if (L.purchase && props.via !== 'promo') gtag('event', 'conversion', { send_to: base + L.purchase, value: 39, currency: 'USD' });
+        }
       }
     } catch (e) { /* an ad pixel never breaks the site */ }
   }
