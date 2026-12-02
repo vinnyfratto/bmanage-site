@@ -856,4 +856,11 @@ page('PricingMatrixForChris/index.html', 'AI Project Hub pricing matrix (draft)'
 os.makedirs(os.path.join(D, 'admin'), exist_ok=True)
 io.open(os.path.join(D, 'admin', 'index.html'), 'w', encoding='utf-8', newline='\n').write(
     io.open(os.path.join(D, '_admin.html'), encoding='utf-8').read().replace('{{BUILD}}', BUILD))
+# ---------- for search engines: the pages to list (not /admin, /account, or the internal pricing matrix) ----------
+PUBLIC = ['/', '/pricing/', '/contact/', '/privacy.html', '/terms.html']
+io.open(os.path.join(D, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'  <url><loc>https://getaiprojecthub.com{u}</loc></url>\n' for u in PUBLIC) + '</urlset>\n')
+io.open(os.path.join(D, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(
+    'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account/\nDisallow: /PricingMatrixForChris/\n\nSitemap: https://getaiprojecthub.com/sitemap.xml\n')
 print('built')

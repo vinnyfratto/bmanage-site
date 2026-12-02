@@ -2,4 +2,4 @@
 // the AI Project Hub app too): the server's locked tables and functions protect the data. Never a secret key here.
 window.BM_SUPABASE = { url: 'https://laalhymssmwgopbymkjz.supabase.co', key: 'sb_publishable_NW3hEWug0HtcpjPiqVphqA_ML1NXVI-' };
 // Ad pixels for retargeting (assets/bm-track.js). Each loads only when its id is filled in. Public ids, safe here.
-window.BM_ADS = { meta: '', reddit: '', google: '', linkedin: '' };
+window.BM_ADS = { meta: '', reddit: '', google: 'AW-18519711196', linkedin: '' };
