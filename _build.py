@@ -37,6 +37,7 @@ def head(title, desc, robots=''):
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
   <script src="/assets/bm-config.js"></script>
+  <script src="/assets/bm-track.js"></script>
   <script type="module" src="/assets/bm-auth.js"></script>
 </head>
 <body>
@@ -851,4 +852,8 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
 # ---------- pricing matrix for Chris (internal: not linked, not indexed) ----------
 page('PricingMatrixForChris/index.html', 'AI Project Hub pricing matrix (draft)', 'Internal draft: AI Project Hub plans and prices next to similar tools.',
      io.open(os.path.join(D, '_pricing-matrix.html'), encoding='utf-8').read(), robots='noindex, nofollow', legacy=True)
+# ---------- /admin/: website analytics for the admins in the server's bm_admins table (not linked, not indexed) ----------
+os.makedirs(os.path.join(D, 'admin'), exist_ok=True)
+io.open(os.path.join(D, 'admin', 'index.html'), 'w', encoding='utf-8', newline='\n').write(
+    io.open(os.path.join(D, '_admin.html'), encoding='utf-8').read().replace('{{BUILD}}', BUILD))
 print('built')

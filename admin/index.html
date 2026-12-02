@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin | AI Project Hub</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script src="/assets/bm-config.js"></script>
+  <style>
+    :root { --navy:#1e3a8a; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --card:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.5 'Segoe UI Variable','Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; gap:16px; }
+    header img { height:30px; width:auto; }
+    header h1 { font-size:16px; margin:0; }
+    header .sp { flex:1; }
+    header small { color:var(--muted); }
+    main { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+    button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 12px; }
+    button:hover { border-color:var(--navy); }
+    button.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+    .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .bar .sp { flex:1; }
+    .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin-bottom:14px; }
+    .cols { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .card h3 { margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+    .big { font-size:28px; font-weight:700; color:var(--navy); }
+    table { width:100%; border-collapse:collapse; }
+    td, th { padding:5px 4px; text-align:left; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; font-size:12px; }
+    td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+    td .b { display:block; height:5px; border-radius:3px; background:var(--navy); opacity:.75; margin-top:3px; }
+    .msg { text-align:center; padding:60px 20px; color:var(--muted); }
+    .msg h2 { color:var(--ink); }
+    .err { color:#b91c1c; }
+    .wide { grid-column:1/-1; }
+    svg text { font-size:11px; fill:var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <a href="/"><img src="/assets/brand/logo.svg" alt="AI Project Hub" /></a>
+  <h1>Admin: website analytics</h1><span class="sp"></span><small id="who"></small>
+  <button id="out" hidden>Sign out</button>
+</header>
+<main>
+  <div id="msg" class="msg">Checking access…</div>
+  <div id="app" hidden>
+    <div class="bar" id="ranges"></div>
+    <div id="body"></div>
+    <p class="msg" id="foot"></p>
+  </div>
+</main>
+<script type="module" src="/assets/bm-admin.js?v=202612011805"></script>
+</body>
+</html>
