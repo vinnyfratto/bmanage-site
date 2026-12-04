@@ -422,6 +422,9 @@ STORY_STYLE = '''<style>
 @media (prefers-reduced-motion: reduce) { .story.on *, .story.on .v { animation:none !important; opacity:1; } .story.on .v-chat { display:none; } .ln { opacity:1; } .cap { display:none; } }
 @media (max-width: 900px) { .story { height:700px; } .v-brain { padding:12px 10px 10px; justify-content:flex-start; } .v-brain .f-group { width:70%; } .v-brain .f-brain { width:100%; } }
 @media (max-width: 900px) { .a-grid { grid-template-columns:1fr; } .pnav { grid-template-columns:repeat(3,1fr); } }
+/* the two hero buttons are always the same size: side by side on a tablet, stacked full width on a phone (Dec 3) */
+@media (max-width: 900px) { .hx .hero-ctas { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:12px; max-width:520px; } .hx .hero-ctas .btn { width:100%; padding:15px 16px; } }
+@media (max-width: 600px) { .hx .hero-ctas { grid-template-columns:1fr; gap:10px; max-width:360px; margin:26px auto 0; } }
 /* the problems box */
 /* the problems box */
 .px { display:grid; grid-template-columns:minmax(280px, 380px) 1fr; background:#fff; border:1px solid #e1e6ee; border-radius:12px; box-shadow:0 18px 50px rgba(2,11,26,.08); overflow:hidden; margin-top:10px; text-align:left; }

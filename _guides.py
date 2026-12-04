@@ -62,15 +62,12 @@ GUIDES = [
 </ul>
 <p>Running bots needs Pro. On Free you can build one to see how it works. More: <a href="/guides/schedule-claude-code/">How to run Claude Code on a schedule</a>.</p>
 
-<h2 id="devices">Two devices, one set of projects</h2>
-<p>Pick your desktop as the primary device and link your laptop. From the laptop you see and continue the desktop's projects, threads, groups, and bots, live. Nothing is copied to the laptop: Claude works in the desktop's folders on its Claude plan. What goes between them is encrypted end to end.</p>
+<h2 id="devices">Work from any computer</h2>
+<p>Link your laptop to your desktop and pick up any thread where you left it. Pick your desktop as the primary device and link your laptop. From the laptop you see and continue the desktop's projects, threads, groups, and bots, live. Nothing is copied to the laptop: Claude works in the desktop's folders on its Claude plan. What goes between them is encrypted end to end.</p>
 <p>Pro includes 2 devices; more are $5 a year each. More: <a href="/guides/claude-code-on-two-computers/">How to use Claude Code from your laptop on your desktop's projects</a>.</p>
 
 <h2 id="sharing">Teams and sharing</h2>
 <p>Make a team, invite people by email, and share a group or project with each person as Can view or Can edit. Nobody needs a Claude Team or Enterprise plan: each person uses their own Claude plan. Shared work is read live from your computer, never copied to our server. Teammates can't reply in your threads or run your bots.</p>
-
-<h2 id="usage">Claude usage at a glance</h2>
-<p>Today shows how much of your Claude plan you have used in this 5-hour session and this week, with when each resets, plus your bots' tokens today. AI Project Hub also keeps a local log of every Claude call it starts, in tokens, with no message text.</p>
 
 <h2 id="safety">Private by design</h2>
 <ul>

@@ -65,19 +65,15 @@ A bot does one job, like reviewing new commits every night, researching a topic 
 
 Running bots needs Pro. On Free you can build one to see how it works. More: [How to run Claude Code on a schedule](https://getaiprojecthub.com/guides/schedule-claude-code/).
 
-## Two devices, one set of projects
+## Work from any computer
 
-Pick your desktop as the primary device and link your laptop. From the laptop you see and continue the desktop's projects, threads, groups, and bots, live. Nothing is copied to the laptop: Claude works in the desktop's folders on its Claude plan. What goes between them is encrypted end to end.
+Link your laptop to your desktop and pick up any thread where you left it. Pick your desktop as the primary device and link your laptop. From the laptop you see and continue the desktop's projects, threads, groups, and bots, live. Nothing is copied to the laptop: Claude works in the desktop's folders on its Claude plan. What goes between them is encrypted end to end.
 
 Pro includes 2 devices; more are $5 a year each. More: [How to use Claude Code from your laptop on your desktop's projects](https://getaiprojecthub.com/guides/claude-code-on-two-computers/).
 
 ## Teams and sharing
 
 Make a team, invite people by email, and share a group or project with each person as Can view or Can edit. Nobody needs a Claude Team or Enterprise plan: each person uses their own Claude plan. Shared work is read live from your computer, never copied to our server. Teammates can't reply in your threads or run your bots.
-
-## Claude usage at a glance
-
-Today shows how much of your Claude plan you have used in this 5-hour session and this week, with when each resets, plus your bots' tokens today. AI Project Hub also keeps a local log of every Claude call it starts, in tokens, with no message text.
 
 ## Private by design
 
