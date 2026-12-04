@@ -128,7 +128,7 @@ window.bmTrack = function () {};   // replaced below when tracking is on
     if (/\/pricing/.test(href)) return 'pricing';
     if (/\/contact/.test(href)) return 'contact';
     if (/mailto:/.test(href)) return 'email';
-    if (/github\.com\/.*releases|\.exe|\.dmg|ai-project-hub-downloads/i.test(href) || /^dl-/.test(el.id || '')) return 'download';
+    if (/github\.com\/.*releases|\.exe|\.dmg|ai-project-hub-downloads/i.test(href) || /^dl-/.test(el.id || '') || el.hasAttribute('data-dl-os')) return 'download';
     if (/^https?:/.test(href) && href.indexOf(location.host) < 0) return 'outbound';
     return 'other';
   }
@@ -149,7 +149,7 @@ window.bmTrack = function () {};   // replaced below when tracking is on
       toAds('download_click', props);
       // tell the server (it emails the owner): a count of one click, no personal details
       try {
-        var os = /\.dmg|dl-mac/i.test(href + ' ' + (el.id || '')) ? 'mac' : /\.exe|dl-win/i.test(href + ' ' + (el.id || '')) ? 'windows' : '';
+        var os = el.getAttribute('data-dl-os') || (/\.dmg|dl-mac/i.test(href + ' ' + (el.id || '')) ? 'mac' : /\.exe|dl-win/i.test(href + ' ' + (el.id || '')) ? 'windows' : '');
         if (os && window.BM_SUPABASE) fetch(window.BM_SUPABASE.url + '/functions/v1/site-download', { method: 'POST', keepalive: true,
           headers: { 'Content-Type': 'application/json', apikey: window.BM_SUPABASE.key }, body: JSON.stringify({ os: os, page: location.pathname }) }).catch(function () {});
       } catch (e) { /* never block a download */ }

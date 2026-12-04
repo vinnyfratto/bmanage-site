@@ -116,8 +116,8 @@ GUIDES = [
 <li>Claude Code. The Claude desktop app includes it; if it isn't on your computer, AI Project Hub links to Anthropic's setup page and finds it once it's installed.</li>
 </ul>
 
-<h2>1. Make an account and download</h2>
-<p><a href="/account/signup/">Make an account</a> with Google, GitHub, or email. Your account page then offers the download for your computer, Windows or Mac. The Free version has no time limit and needs no card.</p>
+<h2>1. Download the app</h2>
+<p><a href="/account/signup/" data-dl><span data-dl-label>Download AI Project Hub free</span></a> for your computer, Windows or Mac, and open it. You make your account in the app with Google, GitHub, or email (or <a href="/account/signup/">on the website</a>). The Free version has no time limit and needs no card.</p>
 
 <h2>2. The three first-run steps</h2>
 <ol>

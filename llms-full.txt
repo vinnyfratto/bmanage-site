@@ -107,9 +107,9 @@ Make a free account, download AI Project Hub for Windows or Mac from your accoun
 - A Claude Pro or Max plan. AI Project Hub runs Claude Code on your computer under your own Claude account and never uses an API key.
 - Claude Code. The Claude desktop app includes it; if it isn't on your computer, AI Project Hub links to Anthropic's setup page and finds it once it's installed.
 
-## 1. Make an account and download
+## 1. Download the app
 
-[Make an account](https://getaiprojecthub.com/account/signup/) with Google, GitHub, or email. Your account page then offers the download for your computer, Windows or Mac. The Free version has no time limit and needs no card.
+Download AI Project Hub free for your computer, Windows or Mac, and open it. You make your account in the app with Google, GitHub, or email (or [on the website](https://getaiprojecthub.com/account/signup/)). The Free version has no time limit and needs no card.
 
 ## 2. The three first-run steps
 

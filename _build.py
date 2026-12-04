@@ -81,6 +81,7 @@ def head(title, desc, robots='', path='/', ld=()):
   <link rel="stylesheet" href="/style.css" />
   <script src="/assets/bm-config.js" defer></script>
   <script src="/assets/bm-track.js" defer></script>
+  <script src="/assets/bm-download.js" defer></script>
   <script type="module" src="/assets/bm-auth.js"></script>
 </head>
 <body>
@@ -294,7 +295,7 @@ PLANS = '''
           <li class="not">No Teams or sharing</li>
           <li class="not">No second computer</li>
         </ul>
-        <a class="btn btn-line" href="/account/signup/">Start free</a>
+        <a class="btn btn-line" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a>
       </div>
       <div class="plan main">
         <span class="tag">Holiday price</span>
@@ -446,7 +447,7 @@ FAQ_LD = {'@type': 'FAQPage', '@id': SITE + '/pricing/#faq', 'mainEntity': [
 FAQ_HTML = '\n'.join(f'      <details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))
 
 page('pricing/index.html', 'AI Project Hub pricing · Free, Pro, and Enterprise', f'AI Project Hub is free to start. Pro is ${PRO_SALE} your first year, then ${PRO_YEAR} a year: bots, unlimited groups, Teams, and two devices. Windows or Mac.',
-     page_hero('Pricing', 'Start free. Upgrade when you\'re ready.',
+     page_hero('Pricing', 'Download free. Upgrade when you\'re ready.',
                'Free is for getting to know AI Project Hub on one computer. Pro adds running bots, unlimited groups, Teams, and a second device. Enterprise adds a server for your company, so departments and teams work from the same notes. The AI runs on the Claude plan you already have.',
                PLANS) + f'''
 <section class="plain" id="compare">
@@ -960,7 +961,7 @@ for g in GUIDES:
         <p class="meta">Updated {G_UPDATED} &middot; By the AI Project Hub team at VC Innovations Group, LLC</p>
         <p class="answer">{gfill(g["answer"])}</p>
 {gfill(g["body"])}
-        <div class="g-cta"><div><b>Try AI Project Hub free</b><span>Windows or Mac. No card needed. Pro is ${PRO_SALE} your first year, with a {REFUND_DAYS}-day money-back guarantee.</span></div><a class="btn btn-blue" href="/account/signup/">Start free</a><a class="g-link" href="/pricing/">See pricing</a></div>
+        <div class="g-cta"><div><b>Try AI Project Hub free</b><span>Windows or Mac. No card needed. Pro is ${PRO_SALE} your first year, with a {REFUND_DAYS}-day money-back guarantee.</span></div><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><a class="g-link" href="/pricing/">See pricing</a></div>
       </div>
       {rel}'''
         ld = [{'@type': 'TechArticle', '@id': SITE + g['path'] + '#article', 'headline': g['h1'], 'description': desc, 'url': SITE + g['path'],
