@@ -829,7 +829,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
         <span class="avatar" id="acct-avatar" aria-hidden="true"></span>
         <div><span class="kicker">My account</span><h1 id="acct-name"></h1><p class="acct-sub" id="acct-email"></p></div>
       </div>
-      <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a><a href="/admin/" id="nav-admin" hidden>Admin</a></nav>
+      <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a><a href="/account/enterprise/" id="nav-enterprise" hidden>Enterprise</a><a href="/admin/" id="nav-admin" hidden>Admin</a></nav>
       <div id="acct-alert" class="alert" role="status" aria-live="polite"></div>
 
       <section class="acct-sec" id="sec-profile">
@@ -983,10 +983,14 @@ for g in GUIDES:
 # ---------- pricing matrix for Chris (internal: not linked, not indexed) ----------
 page('PricingMatrixForChris/index.html', 'AI Project Hub pricing matrix (draft)', 'Internal draft: AI Project Hub plans and prices next to similar tools.',
      io.open(os.path.join(D, '_pricing-matrix.html'), encoding='utf-8').read(), robots='noindex, nofollow', legacy=True)
-# ---------- /admin/: website analytics for the admins in the server's bm_admins table (not linked, not indexed) ----------
+# ---------- /admin/: website analytics for the admins in the server's admins table (not linked, not indexed) ----------
 os.makedirs(os.path.join(D, 'admin'), exist_ok=True)
 io.open(os.path.join(D, 'admin', 'index.html'), 'w', encoding='utf-8', newline='\n').write(
     io.open(os.path.join(D, '_admin.html'), encoding='utf-8').read().replace('{{BUILD}}', BUILD))
+# ---------- /account/enterprise/: a company's people, roles, and groups, for accounts with a seat (not indexed) ----------
+os.makedirs(os.path.join(D, 'account', 'enterprise'), exist_ok=True)
+io.open(os.path.join(D, 'account', 'enterprise', 'index.html'), 'w', encoding='utf-8', newline='\n').write(
+    io.open(os.path.join(D, '_enterprise.html'), encoding='utf-8').read().replace('{{BUILD}}', BUILD))
 # ---------- for search engines and AI assistants: sitemap.xml, robots.txt, llms.txt, llms-full.txt (_seo.py) ----------
 import _seo
 _seo.write(D, SITE, PUBLIC, GUIDES, gfill, FAQ, dict(PRO_SALE=PRO_SALE, PRO_YEAR=PRO_YEAR, SALE_ENDS=SALE_ENDS, REFUND_DAYS=REFUND_DAYS, DEVICE_YEAR=DEVICE_YEAR, EMAIL=EMAIL))

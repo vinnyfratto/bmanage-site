@@ -289,7 +289,7 @@ function initReset() {
 }
 
 // ---------- my account ----------
-// The plan comes from the server's bm_entitlement (supabase/plans.sql): the plan in effect (a paid plan, an
+// The plan comes from the server's entitlement (supabase/plans.sql): the plan in effect (a paid plan, an
 // Enterprise seat, or Free), its end date, the 30 days to cancel for a refund (from when the account was made;
 // there is no trial), and the PCs in use, which can be taken off here.
 const STATUS = { active: 'Active', trialing: 'Trial', past_due: 'Payment due', canceled: 'Canceled', expired: 'Expired', paused: 'Paused' };
@@ -359,10 +359,10 @@ async function initAccount() {
   const user = sess.session.user;
   const prov = user.app_metadata?.provider || 'email';
   const m = user.user_metadata || {};
-  const readAcct = async () => (await supabase.from('bm_users')
+  const readAcct = async () => (await supabase.from('accounts')
     .select('full_name, plan_status, created_at, payment_provider, marketing_opt_in').eq('id', user.id).maybeSingle()).data;
   const acct = await readAcct();
-  const { data: ent, error } = await supabase.rpc('bm_entitlement', { p_device: '' });
+  const { data: ent, error } = await supabase.rpc('entitlement', { p_device: '' });
   drawName((acct && acct.full_name) || m.full_name || m.name || m.user_name || '', user.email);
   setText('acct-email', user.email || '');
   setText('acct-provider', prov === 'github' ? 'GitHub' : prov === 'google' ? 'Google' : 'Email and password');
@@ -375,7 +375,7 @@ async function initAccount() {
   const buyQty = qtyBox('buy-more'); if (picked) buyQty?.set(picked);
   // Get Pro goes to the Payment step, where the count can still change and a promo code goes in
   buyBtn?.addEventListener('click', () => { location.href = '/account/?buy=pro&devices=' + (buyQty?.get() || INCLUDED); });
-  const entitlement = async () => (await supabase.rpc('bm_entitlement', { p_device: '' })).data;
+  const entitlement = async () => (await supabase.rpc('entitlement', { p_device: '' })).data;
   initAddon(ent, async () => { const again = await entitlement(); if (again) drawDevices(again); return again; });
   const manageBtn = document.getElementById('bm-manage');
   manageBtn?.addEventListener('click', () => goBilling('billing-portal', manageBtn, 'Opening billing...'));
@@ -387,9 +387,9 @@ async function initAccount() {
   document.getElementById('acct-pcs')?.addEventListener('click', async (ev) => {
     const b = ev.target.closest('[data-pc]'); if (!b) return;
     busy(b, true, 'Removing...');
-    const { error: e2 } = await supabase.rpc('bm_device_remove', { p_id: b.dataset.pc });
+    const { error: e2 } = await supabase.rpc('device_remove', { p_id: b.dataset.pc });
     if (e2) { busy(b, false); return; }
-    const { data: again } = await supabase.rpc('bm_entitlement', { p_device: '' });
+    const { data: again } = await supabase.rpc('entitlement', { p_device: '' });
     if (again) drawDevices(again);
   });
   document.getElementById('bm-signout')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
@@ -458,7 +458,7 @@ function initAddon(ent, refresh) {
 }
 
 // ---------- My account: what a person can change about themselves ----------
-// The name and the news setting go through the server's bm_update_profile (supabase/profile.sql); the name is also
+// The name and the news setting go through the server's account_update (supabase/profile.sql); the name is also
 // kept in the sign-in's own details. A new email or password goes through Supabase's sign-in, which emails a link
 // to confirm a new address. Google and GitHub accounts take their email from there, so they have no password here.
 function initials(name, email) {
@@ -483,8 +483,8 @@ function wireForm(btnId, formId) {
   return form;
 }
 async function saveProfile(name, news) {
-  const { data, error } = await supabase.rpc('bm_update_profile', { p_full_name: name, p_marketing: news });
-  if (error) return { error: /bm_update_profile|schema cache|not find the function/i.test(error.message) ? "Saving isn't switched on yet. Try again soon." : friendly(error) };
+  const { data, error } = await supabase.rpc('account_update', { p_full_name: name, p_marketing: news });
+  if (error) return { error: /account_update|schema cache|not find the function/i.test(error.message) ? "Saving isn't switched on yet. Try again soon." : friendly(error) };
   return { data };
 }
 function initProfile(user, acct) {
@@ -493,8 +493,10 @@ function initProfile(user, acct) {
   const alertEl = document.getElementById('acct-alert');
   const where = prov === 'github' ? 'GitHub' : 'Google';
   setText('pf-email', user.email || '');
-  // the Admin tab shows only for the accounts in the server's bm_admins list (the page itself checks again)
-  supabase.rpc('bm_is_admin').then(({ data }) => { if (data === true) document.getElementById('nav-admin')?.removeAttribute('hidden'); });
+  // the Admin tab shows only for the accounts in the server's admins list (the page itself checks again)
+  supabase.rpc('is_admin').then(({ data }) => { if (data === true) document.getElementById('nav-admin')?.removeAttribute('hidden'); });
+  // the Enterprise tab shows only for an account with a seat in a company
+  supabase.rpc('enterprise_mine').then(({ data }) => { if (data?.length) document.getElementById('nav-enterprise')?.removeAttribute('hidden'); });
   if (user.new_email) setText('pf-email-hint', `Waiting for you to confirm ${user.new_email}: open the link we sent there.`);
 
   // name
@@ -570,7 +572,7 @@ function initProfile(user, acct) {
     });
   }
 
-  // deleting: a request to support from our server (bm_request_deletion, the app repo's supabase/notices.sql); the
+  // deleting: a request to support from our server (request_deletion, the app repo's supabase/notices.sql); the
   // email link stays as the fallback when the server can't be reached
   const del = document.getElementById('pf-delete'), delBox = document.getElementById('pf-del-box'), delAlert = document.getElementById('pf-del-alert');
   if (del) {
@@ -580,7 +582,7 @@ function initProfile(user, acct) {
     document.getElementById('pf-del-send')?.addEventListener('click', async (ev) => {
       const btn = ev.currentTarget;
       busy(btn, true, 'Sending...');
-      const { error } = await supabase.rpc('bm_request_deletion', { p_note: document.getElementById('pf-del-note')?.value || '' });
+      const { error } = await supabase.rpc('request_deletion', { p_note: document.getElementById('pf-del-note')?.value || '' });
       busy(btn, false);
       if (error) { show(delAlert, 'error', "We couldn't send that just now. Email privacy@vcinnovationsgroup.com and we'll take care of it."); delBox.hidden = true; del.hidden = false; return; }
       supabase.functions.invoke('send-notices', { body: {} }).catch(() => {});
@@ -639,12 +641,12 @@ async function initContact() {
   });
 }
 
-// Promo codes are checked and used by the server (supabase/promos.sql, bm_promo). Every code there makes Pro free,
+// Promo codes are checked and used by the server (supabase/promos.sql, use_promo). Every code there makes Pro free,
 // so a used one never goes to Stripe and asks for no card.
 const deviceWords = (n) => (n >= 999 ? 'unlimited devices' : `${n} device${n === 1 ? '' : 's'}`);
 const lastsWords = (m) => (m ? `for ${m} month${m === 1 ? '' : 's'}` : 'with no end date');
 async function callPromo(code, redeem) {
-  const { data, error } = await supabase.rpc('bm_promo', { p_code: code, p_redeem: redeem });
+  const { data, error } = await supabase.rpc('use_promo', { p_code: code, p_redeem: redeem });
   if (error || !data) return { error: "We couldn't check that code just now. Try again in a minute." };
   return data.ok ? data : { error: data.error || "That promo code isn't valid." };
 }
@@ -743,7 +745,7 @@ async function confirmPaid(readAcct) {
   setText('acct-bill-text', '');
   for (let i = 0; i < 30; i++) {
     await new Promise((r) => setTimeout(r, 2000));
-    const { data: e2 } = await supabase.rpc('bm_entitlement', { p_device: '' });
+    const { data: e2 } = await supabase.rpc('entitlement', { p_device: '' });
     if (e2 && e2.plan !== 'free') { wait.remove(); drawPlan(e2, await readAcct()); showPaid(); return; }
   }
   wait.remove();

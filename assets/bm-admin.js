@@ -1,4 +1,4 @@
-// getaiprojecthub.com/admin: website analytics for the admins listed in the server's bm_admins table (supabase/admin.sql
+// getaiprojecthub.com/admin: website analytics for the admins listed in the server's admins table (supabase/admin.sql
 // in the app repo). The page only draws what the Edge Function `admin-analytics` answers; it refuses anyone else.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
