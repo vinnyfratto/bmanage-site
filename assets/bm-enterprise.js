@@ -19,7 +19,7 @@ const PERMS = [
 ];
 const COLORS = ['#1e3a8a', '#0e7490', '#15803d', '#b45309', '#c2410c', '#be123c', '#0f766e', '#475569'];
 
-let orgs = [], orgId = '', v = null, tab = 'people', sel = '', working = false;
+let orgs = [], orgId = '', v = null, tab = 'people', sel = '', working = false, signedIn = '';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +31,8 @@ const role = (id) => v.roles.find((r) => r.id === id);
 const person = (email) => v.people.find((p) => p.email === email) || { email, name: '' };
 /** a role the person signed in may hand out, or act on: nothing in it they don't have */
 const within = (r) => r.perms.every(may);
-const lastOwner = (p) => role(p.role).key === 'owner' && v.people.filter((x) => x.role === p.role).length === 1;
+const lastOwner = (p) => p.accepted && role(p.role).key === 'owner' && v.people.filter((x) => x.accepted && x.role === p.role).length === 1;
+const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const initials = (p) => (p.name || p.email).split(/[ @._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const who = (p) => `<div class="who"><span class="av">${esc(initials(p))}</span><div>${esc(p.name || p.email)}<small>${esc(p.email)}</small></div></div>`;
 const head = (h, p, btn = '') => `<div class="head"><div><h1>${h}</h1><p>${p}</p></div><span class="sp"></span>${btn}</div>`;
@@ -50,7 +51,15 @@ async function change(fn, args) {
   if (error) { toast(error.message || 'That didn\'t work. Try again.'); await load(true); return false; }
   // null: the person took their own seat away
   if (data === null) { location.reload(); return true; }
-  v = data; draw(); return true;
+  v = data; draw();
+  if (fn === 'enterprise_person_add' || fn === 'enterprise_person_invite') sendMail(args.p_email);
+  return true;
+}
+
+/** asks the server to send the invite now; if that fails it still goes within 5 minutes */
+function sendMail(email) {
+  toast(`Invite on its way to ${email}.`);
+  supabase.functions.invoke('send-notices', { body: {} }).catch(() => {});
 }
 
 async function load(quiet) {
@@ -75,7 +84,8 @@ const views = {
           <td><select data-c="role" data-id="${esc(p.email)}" ${dis(movable)} title="${lastOwner(p) ? 'There is always at least one Owner' : ''}">${v.roles.filter((r) => r.id === p.role || within(r)).map((r) => `<option value="${r.id}" ${r.id === p.role ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></td>
           <td>${groups.map(({ g, m }) => `<span class="chip">${dot(g.color)}${esc(g.name)}${m.level === 'editor' ? ' · Editor' : ''}</span>`).join('')}
             ${canChange('groups') && v.groups.length ? `<button class="link" data-a="assign" data-id="${esc(p.email)}">Assign</button>` : ''}</td>
-          <td>${p.signed_in ? '<span class="state ok">Active</span>' : '<span class="state wait">Not signed in yet</span>'}</td>
+          <td>${p.accepted ? '<span class="state ok">Active</span>' : `<span class="state wait">${p.invited_at ? `Invited ${esc(day(p.invited_at))}` : 'Invite not sent'}</span>
+            <button class="link" data-a="send" data-id="${esc(p.email)}" ${dis(mine)}>${p.invited_at ? 'Send again' : 'Send invite'}</button>`}</td>
           <td><button class="link bad" data-a="remove" data-id="${esc(p.email)}" ${dis(movable)}>Remove</button></td></tr>`;
       }).join('')}</table></div>`;
   },
@@ -149,8 +159,9 @@ const acts = {
   pick: (id) => { sel = id; draw(); },
   invite: () => ask('Add people', `<label>Work email<input name="email" type="email" required maxlength="200" placeholder="name@company.com"></label>
     <label>Role<select name="role">${v.roles.filter(within).reverse().map((r) => `<option value="${r.id}" ${r.key === 'member' ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
-    <small>They get the seat when they sign in to AI Project Hub with this email. No email is sent yet, so let them know.</small>`, 'Add',
+    <small>We email them an invite. It takes a seat now and works once they sign in with this email and accept.</small>`, 'Send invite',
   (f) => change('enterprise_person_add', { p_email: f.get('email'), p_role: f.get('role') })),
+  send: (email) => change('enterprise_person_invite', { p_email: email }),
   remove: (email) => ask(`Remove ${esc(person(email).name || email)}?`, `<p>Their seat is freed and they leave every group.${email === v.me.email ? ' <b>This is your own seat: you will lose access to this page.</b>' : ''}</p>`, 'Remove',
     () => change('enterprise_person_remove', { p_email: email })),
   assign: (email) => ask(`Groups for ${esc(person(email).name || email)}`, v.groups.map((g) => {
@@ -177,6 +188,9 @@ const acts = {
   editgroup: () => { const g = picked(); ask('Edit group', groupFields(g), 'Save', (f) => groupSave(g, fromGroup(f))); },
   archive: () => { const g = picked(); groupSave(g, { p_archived: !g.archived }); },
   delgroup: () => { const g = picked(); ask(`Delete ${esc(g.name)}?`, '<p>The group and who is in it are deleted. This can\'t be undone. Archive keeps it instead.</p>', 'Delete', () => change('enterprise_group_delete', { p_group: g.id })); },
+  accept: (id) => answer('enterprise_accept', id),
+  decline: (id) => ask('Decline this invite?', '<p>The seat is given back. You would need a new invite to join.</p>', 'Decline', () => answer('enterprise_decline', id)),
+  signout: async () => { await supabase.auth.signOut(); location.href = LOGIN; },
   addto: () => setMember(sel, $('#addp').value, 'member'),
   unassign: (email) => setMember(sel, email, ''),
 };
@@ -194,17 +208,43 @@ document.addEventListener('change', (e) => {
   else if (c === 'perm') { const r = role(id); roleSave(id, r.name, t.checked ? [...r.perms, k] : r.perms.filter((x) => x !== k)); }
 });
 
+/** invites waiting for this email, with Accept and Decline; shown before the company page */
+function invitePage(list) {
+  say(`<h2>${list.length === 1 ? 'You have an invite' : 'You have invites'}</h2><p>Signed in as <b>${esc(signedIn)}</b></p>
+    ${list.map((i) => `<div class="card invite"><div><b>${esc(i.name)}</b><small>${i.by ? `${esc(i.by)} invited you` : 'You were invited'} as ${esc(i.role)}</small></div><span class="sp"></span>
+      <button data-a="decline" data-id="${i.id}">Decline</button><button class="pri" data-a="accept" data-id="${i.id}">Accept</button></div>`).join('')}
+    <p><a href="/account/">${orgs.length ? 'Back to My account' : 'Decide later'}</a></p>`);
+}
+
+async function answer(fn, id) {
+  if (working) return;
+  working = true; document.body.classList.add('busy');
+  const { error } = await supabase.rpc(fn, { p_org: id });
+  working = false; document.body.classList.remove('busy');
+  if (error) toast(error.message || 'That didn\'t work. Try again.');
+  await open(fn === 'enterprise_accept' && !error ? id : '');
+}
+
+async function open(want) {
+  const [mine, waiting] = [await supabase.rpc('enterprise_mine'), await supabase.rpc('enterprise_invites')];
+  const bad = mine.error || waiting.error;
+  if (bad) { say(`<h2>Can't open Enterprise</h2><p>${esc(bad.message)}</p><p><a href="/account/">Back to My account</a></p>`); return; }
+  orgs = mine.data || [];
+  $('#org').hidden = true; $('#me').textContent = '';
+  if (waiting.data?.length) { invitePage(waiting.data); return; }
+  if (!orgs.length) {
+    say(`<h2>No company seat</h2><p>You are signed in as <b>${esc(signedIn)}</b>, which doesn't have a seat or an invite. If your invite went to another email, sign in with that one.</p>
+      <p><button data-a="signout">Sign in with another email</button></p><p><a href="/pricing/">About Enterprise</a> · <a href="/account/">Back to My account</a></p>`);
+    return;
+  }
+  orgId = orgs.some((o) => o.id === want) ? want : orgs[0].id;
+  await load();
+}
+
 async function init() {
   const { data } = await supabase.auth.getSession();
   if (!data.session) { location.href = LOGIN; return; }
-  const mine = await supabase.rpc('enterprise_mine');
-  if (mine.error) { say(`<h2>Can't open Enterprise</h2><p>${esc(mine.error.message)}</p><p><a href="/account/">Back to My account</a></p>`); return; }
-  orgs = mine.data || [];
-  if (!orgs.length) {
-    say(`<h2>No company seat</h2><p>You are signed in as <b>${esc(data.session.user.email)}</b>, which doesn't have a seat in a company.</p><p><a href="/pricing/">About Enterprise</a> · <a href="/account/">Back to My account</a></p>`);
-    return;
-  }
-  orgId = orgs[0].id;
-  await load();
+  signedIn = data.session.user.email;
+  await open('');
 }
 init();

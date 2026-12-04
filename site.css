@@ -608,6 +608,7 @@ button.btn-oauth { background: #fff; color: var(--ink); border: 1.5px solid #d5d
 .acct-sec:last-child { border-bottom: 0; padding-bottom: 0; }
 .acct-sec .acct-section { margin-top: 0; }
 .acct-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.acct-row[hidden] { display: none; }
 .acct-row + .acct-row { border-top: 1px dashed #edf0f5; }
 .acct-row .lbl { display: block; color: var(--muted); font-size: 13.5px; }
 .acct-row .val { display: block; font-weight: 500; overflow-wrap: anywhere; }

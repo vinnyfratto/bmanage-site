@@ -76,6 +76,11 @@ header a.back{color:var(--navy)}
 .msg{text-align:center;padding:60px 20px;color:var(--muted)}
 .msg h2{color:var(--ink);margin-bottom:8px}
 .msg a{color:var(--navy)}
+.msg button:not(.pri){color:var(--ink)}
+.msg p{margin:10px 0}
+.invite{display:flex;gap:10px;align-items:center;flex-wrap:wrap;text-align:left;max-width:560px;margin:14px auto;color:var(--ink)}
+.invite small{display:block;color:var(--muted)}
+.invite .sp{flex:1}
 [hidden]{display:none!important}
 .busy main{opacity:.6;pointer-events:none}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
@@ -97,6 +102,6 @@ header a.back{color:var(--navy)}
 <main id="main"><div class="msg">Loading your company...</div></main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/assets/bm-enterprise.js?v=202612040935"></script>
+<script type="module" src="/assets/bm-enterprise.js?v=202612040959"></script>
 </body>
 </html>

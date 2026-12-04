@@ -497,6 +497,14 @@ function initProfile(user, acct) {
   supabase.rpc('is_admin').then(({ data }) => { if (data === true) document.getElementById('nav-admin')?.removeAttribute('hidden'); });
   // the Enterprise tab shows only for an account with a seat in a company
   supabase.rpc('enterprise_mine').then(({ data }) => { if (data?.length) document.getElementById('nav-enterprise')?.removeAttribute('hidden'); });
+  // a company invite waiting for this email
+  supabase.rpc('enterprise_invites').then(({ data }) => {
+    const box = document.getElementById('acct-invite');
+    if (!box || !data?.length) return;
+    box.querySelector('span').textContent = data.length === 1 ? `You're invited to ${data[0].name}.` : `You have ${data.length} company invites.`;
+    box.hidden = false;
+    document.getElementById('nav-enterprise')?.removeAttribute('hidden');
+  });
   if (user.new_email) setText('pf-email-hint', `Waiting for you to confirm ${user.new_email}: open the link we sent there.`);
 
   // name

@@ -831,6 +831,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
       </div>
       <nav class="acct-nav" aria-label="On this page"><a href="#sec-profile">Profile</a><a href="#sec-plan">Plan and billing</a><a href="#sec-dl">Download</a><a href="#sec-devices">Devices</a><a href="#sec-security">Sign-in</a><a href="#sec-email">Emails</a><a href="/account/enterprise/" id="nav-enterprise" hidden>Enterprise</a><a href="/admin/" id="nav-admin" hidden>Admin</a></nav>
       <div id="acct-alert" class="alert" role="status" aria-live="polite"></div>
+      <div id="acct-invite" class="acct-row" hidden><div><span class="lbl">Enterprise invite</span><span class="val"></span></div><a class="btn btn-primary btn-small" href="/account/enterprise/">View invite</a></div>
 
       <section class="acct-sec" id="sec-profile">
         <h2 class="acct-section">Profile</h2>
