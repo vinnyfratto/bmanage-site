@@ -176,7 +176,7 @@ def new_head(title, desc, robots='', path='/', ld=()):
     return h.replace('src="/assets/bm-auth.js"', f'src="/assets/bm-auth.js?v={BUILD}"')
 
 
-def ticker():
+def ticker():  # not shown since Dec 3 (Vinny: no scrolling bar); kept in case it comes back
     # The guarantee first (Chris, Nov 28), then the holiday price with its monthly figure.
     ends = SALE_ENDS.replace(' ', '&nbsp;')
     month = f'{PRO_SALE / 12:.2f}'
@@ -267,7 +267,7 @@ def page(path, title, desc, body, on='', robots='', legacy=False, ld=(), lastmod
     if legacy:  # the internal pricing matrix keeps the old look (style.css)
         html = head(title, desc, robots, url, ld) + header(on) + body + FOOTER
     else:
-        html = new_head(title, desc, robots, url, ld) + '<div class="sitebar">\n' + ticker() + new_header(on).rstrip() + '\n</div>\n' + STUCK + body + NEW_FOOTER
+        html = new_head(title, desc, robots, url, ld) + '<div class="sitebar">\n' + new_header(on).rstrip() + '\n</div>\n' + STUCK + body + NEW_FOOTER
     io.open(full, 'w', encoding='utf-8', newline='\n').write(html)
 
 
