@@ -3,7 +3,7 @@
  * GitHub release (vinnyfratto/ai-project-hub-downloads, put there by the app's `npm run publish-downloads`).
  * GitHub's asset links answer with "attachment", so the browser saves the file and stays on the page.
  * A phone or Linux can't run it: those buttons go to sign-up instead, and the account page offers the download later.
- * <span data-dl-label> inside a button gets "Download free for Windows" / "for Mac".
+ * <span data-dl-label> inside a button gets "Download free for Windows" / "for Mac" (just "Download free" with data-dl-short, the header's).
  * bm-track.js sees data-dl and data-dl-os, so each click counts as a download (PostHog, ads, site-download). */
 (function () {
   var REPO = 'vinnyfratto/ai-project-hub-downloads';
@@ -64,7 +64,7 @@
       }
       a.href = PAGE;
       a.setAttribute('data-dl-os', os === 'mac' ? 'mac' : 'windows');
-      if (label) label.textContent = 'Download free for ' + NAME[os];
+      if (label) label.textContent = a.hasAttribute('data-dl-short') ? 'Download free' : 'Download free for ' + NAME[os]; // the header keeps it short
       a.addEventListener('click', function (e) {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();

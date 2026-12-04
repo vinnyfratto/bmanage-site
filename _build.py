@@ -100,7 +100,7 @@ def header(on=''):
       </nav>
       <div class="nav-cta">
         <a class="btn btn-ghost" href="/account/login/" data-bm-account>Log in</a>
-        <a class="btn btn-primary" href="/account/signup/?plan=pro" data-bm-signup>Create account</a>
+        <a class="btn btn-primary" href="/account/signup/" data-dl data-dl-short><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a>
       </div>
     </div>
   </header>
@@ -199,7 +199,7 @@ def new_header(on=''):
     </nav>
     <div class="nav-cta">
       <a class="btn btn-line" href="/account/login/" data-bm-account>Log in</a>
-      <a class="btn btn-blue" href="/account/signup/?plan=pro" data-bm-signup>Create account</a>
+      <a class="btn btn-blue" href="/account/signup/" data-dl data-dl-short><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a>
       <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <nav class="mnav" onclick="if(event.target.tagName==='A')this.closest('header').classList.remove('open')">{mnav}<hr /><a href="/account/login/" data-bm-account>Log in</a></nav>
