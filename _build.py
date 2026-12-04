@@ -180,7 +180,7 @@ def ticker():  # not shown since Dec 3 (Vinny: no scrolling bar); kept in case i
     # The guarantee first (Chris, Nov 28), then the holiday price with its monthly figure.
     ends = SALE_ENDS.replace(' ', '&nbsp;')
     month = f'{PRO_SALE / 12:.2f}'
-    g = f'<b>{REFUND_DAYS}-day money-back guarantee:</b>&nbsp;cancel within {REFUND_DAYS} days of making your account and get a refund. <a href="/pricing/">Subscribe Today</a>'
+    g = f'<b>{REFUND_DAYS}-day money-back guarantee:</b>&nbsp;cancel within {REFUND_DAYS} days of your first payment and get a refund. <a href="/pricing/">Subscribe Today</a>'
     h = f'<b>Holiday price:</b>&nbsp;your first year of Pro is <b>&nbsp;${PRO_SALE}&nbsp;</b>(about ${month} a month), regularly ${PRO_YEAR} a year. Sign up by {ends}. <a href="/pricing/">Subscribe Today</a>'
     spans = [f'<span>{g}</span>'] + [f'<span aria-hidden="true">{x}</span>' for x in [h, g, h, g, h, g, h]]
     return '<div class="topbar" role="region" aria-label="Offer"><div class="ticker">' + ''.join(spans) + '</div></div>\n'
@@ -331,7 +331,7 @@ PLANS = '''
         <a class="btn btn-line" href="#" onclick="document.getElementById('ent').classList.add('open');return false">Contact us</a>
       </div>
     </div>
-    <p class="note">Free has no time limit. On Pro, cancel within 30 days of making your account for a refund.</p>
+    <p class="note">Free has no time limit. On Pro, cancel within 30 days of your first payment for a full refund.</p>
 '''
 
 COMPARE = [  # each row: Free, Pro, Enterprise. Free's column is what the app's locks allow (its app/src/plans.ts).
@@ -433,8 +433,8 @@ FAQ = [
     ('Do I need a Claude plan?', 'Yes, Claude Pro or Max. AI Project Hub runs Claude Code on your computer under your own Claude account (the Claude desktop app includes it). It never uses an API key and never charges for AI.'),
     ('I mostly use claude.ai. Is it for me?', 'Yes. Your claude.ai chats and Projects show next to your Claude Code threads, and you can reply from AI Project Hub. Chats in a group feed its shared brain; the brain is sent with Claude Code threads and bots.'),
     ('How does the holiday price work?', 'Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.'),
-    ('Is there a free version?', "Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund."),
-    ('What happens if my Pro plan ends?', "Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. The computer you added first keeps working, and you can switch to another."),
+    ('Is there a free version?', "Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of your first payment and you get a full refund."),
+    ('What happens if my Pro plan ends?', "Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. Archive it to open the next one; after a change like that, it stays put for 30 days. The computer you added first keeps working, and you can switch to another."),
     ('What are the two devices?', "Pro works on up to two devices, like a desktop and a laptop. Link them once and your work stays in sync, whichever one you're on. Free works on one."),
     ('Can I use more than two devices?', "Yes, with Pro and the add-on: $5 a year for each device past the two Pro includes. Pick it when you subscribe, or add it any time from the app or your account page. Added part way through a year, you pay only for the months left, counting the one you're in, and it renews with Pro. Take one off and it works until your renewal, with no refund for the rest of that year."),
     ("Is this allowed under Anthropic's terms? Will it affect my Claude account?", "AI Project Hub runs Anthropic's own Claude Code on your computer, signed in to your own Claude account, the same as running it yourself. It never shares your account or uses an API key, and your usage counts against your plan like any Claude Code session. Anthropic's terms and usage policies still apply to what you ask Claude to do."),
@@ -481,7 +481,7 @@ page('pricing/index.html', 'AI Project Hub pricing · Free, Pro, and Enterprise'
 # From "20261128-VC_Innovations_Group_Privacy_Statement.docx" (Vinny, Nov 28). Keep it word for word with that document.
 PRIVACY_EMAIL = 'privacy@vcinnovationsgroup.com'
 PRIVACY_DATE = 'November 28, 2026'
-LEGAL_UPDATED = 'November 29, 2026'  # Mac added to the product notices
+LEGAL_UPDATED = 'December 4, 2026'  # AI Project Hub notices: the Free plan; refunds from the first payment
 PM = f'<a href="mailto:{PRIVACY_EMAIL}">{PRIVACY_EMAIL}</a>'
 
 
@@ -669,7 +669,7 @@ page('privacy.html', 'Privacy Statement · AI Project Hub', 'How VC Innovations 
         <p class="meta">Effective Date: {PRIVACY_DATE}</p>
         <p>This Product Notice supplements the VC Innovations Group, LLC Privacy Statement for AI Project Hub. Terms defined in the Privacy Statement have the same meaning here. Where this notice and the Privacy Statement conflict, this notice controls for AI Project Hub.</p>
         <h3>A.1 About AI Project Hub</h3>
-        <p>AI Project Hub is a desktop app for Windows and Mac, for people and companies who build with Claude Code. It organizes Claude Code threads, claude.ai chats, bots, and files into project groups, and lets you work on the same projects from more than one device. It is available on a Pro plan for individuals and an Enterprise plan for companies, and is offered worldwide.</p>
+        <p>AI Project Hub is a desktop app for Windows and Mac, for people and companies who build with Claude Code. It organizes Claude Code threads, claude.ai chats, bots, and files into project groups, and lets you work on the same projects from more than one device. It is available as a Free plan with limited features, a Pro plan for individuals, and an Enterprise plan for companies, and is offered worldwide.</p>
         <h3>A.2 What Stays on Your Devices</h3>
         <p>AI Project Hub is designed so that your work stays with you. Your projects and code, bots and their runs and reports, Claude threads, and Claude account stay on your own computer. On the Enterprise plan, threads are kept on a server that your company runs. We do not receive or store this content.</p>
         <p>When you use AI Project Hub from a second device, messages between your devices pass through our relay server encrypted end to end, so we cannot read them. The relay delivers messages and does not store their content. Like our other servers, it keeps connection and security logs, such as IP addresses, device identifiers, and connection times, as described in Section 4 of the Privacy Statement.</p>
@@ -870,7 +870,7 @@ page('account/index.html', 'My account · AI Project Hub', 'Your AI Project Hub 
           <button type="button" class="btn btn-primary" id="bm-buy" style="display:none">Get Pro</button>
           <button type="button" class="btn btn-ghost" id="bm-manage" style="display:none">Manage billing</button>
         </div>
-        <p class="fine">Manage billing opens Stripe, where you can change your card, get receipts, or cancel. Cancel within {REFUND_DAYS} days of making your account for a refund. We never see or keep your card.</p>
+        <p class="fine">Manage billing opens Stripe, where you can change your card, get receipts, or cancel. Cancel within {REFUND_DAYS} days of your first payment for a full refund. We never see or keep your card.</p>
       </section>
 
       <section class="acct-sec" id="sec-dl">

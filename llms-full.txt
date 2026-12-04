@@ -333,11 +333,11 @@ Sign up by January 31, 2027 and your first year is $29. It renews at $39 a year.
 
 ## Is there a free version?
 
-Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of making your account and you get a refund.
+Yes. Free has your Claude Code threads and claude.ai chats, 1 group with its shared brain, and one computer, with no time limit and no card. You can build bots to see how they work, but they aren't saved and can't run, and Teams and sharing need Pro. There's no timed trial of Pro, but it has a 30-day money-back guarantee: cancel within 30 days of your first payment and you get a full refund.
 
 ## What happens if my Pro plan ends?
 
-Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. The computer you added first keeps working, and you can switch to another.
+Your account goes back to Free, and nothing you made is deleted. Saved bots stop running until you're on Pro again. If you have more than one group, the oldest one that isn't archived stays open and the others are locked. Archive it to open the next one; after a change like that, it stays put for 30 days. The computer you added first keeps working, and you can switch to another.
 
 ## What are the two devices?
 
