@@ -413,12 +413,14 @@ APP = {
 HOME = io.open(os.path.join(D, '_home.html'), encoding='utf-8').read().replace('{{PLANS}}', PLANS.strip('\n'))
 for k, v in {'SALE': PRO_SALE, 'YEAR': PRO_YEAR, 'ENDS_NB': SALE_ENDS.replace(' ', '&nbsp;'), 'ENDS': SALE_ENDS, 'REFUND': REFUND_DAYS, 'EMAIL': EMAIL}.items():
     HOME = HOME.replace('{{' + k + '}}', str(v))
+import _home_story  # the hero story and the problems box (Dec 3)
+for k in ('STORY_STYLE', 'STORY_LINES', 'STORY_STAGE', 'STORY_NAV', 'PROBLEMS', 'STORY_SCRIPT'):
+    assert HOME.count('{{' + k + '}}') == 1, k
+    HOME = HOME.replace('{{' + k + '}}', getattr(_home_story, k))
 assert '{{' not in HOME
-HOME = HOME.replace('<div class="hero-shot"><img src="/assets/shots/hero-devices.png"', '<div class="hero-shot"><picture><source srcset="/assets/shots/hero-devices.webp" type="image/webp" /><img fetchpriority="high" src="/assets/shots/hero-devices.png"', 1)
-HOME = HOME.replace('width="1080" height="724" /></div>', 'width="1080" height="724" /></picture></div>', 1)
 HOME = HOME.replace('<div class="offset-img"><img src="/assets/shots/laptop-large.png"', '<div class="offset-img"><picture><source srcset="/assets/shots/laptop-large.webp" type="image/webp" /><img src="/assets/shots/laptop-large.png"', 1)
 HOME = HOME.replace('width="995" height="651" loading="lazy" /></div>', 'width="995" height="651" loading="lazy" /></picture></div>', 1)
-assert HOME.count('<picture>') == 2
+assert HOME.count('<picture>') == 1
 page('index.html', 'AI Project Hub · A shared brain for Claude Code and claude.ai',
      'Desktop app for Claude Code on Windows and Mac: every Code thread and claude.ai chat in one place, a shared brain per project, and bots that run on a schedule.',
      HOME, 'home', ld=[APP])

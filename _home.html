@@ -1,43 +1,30 @@
 <!-- The home page body (Nov 29: the reviewed mockup, _Mockups/chris-review/). _build.py wraps it in the shared
      ticker, header, and footer (which also holds the Enterprise form). Styles: /site.css. -->
-<!-- 1. hero, v3: #8 the pains open the sentence, #13 subheadline, #12 guarantee, #3 #4 #16 price, #11 any Claude plan -->
-<section class="hero centered">
+<!-- 1. hero (Dec 3, the reviewed mockup _Mockups/hero-a/): the problem and the answer on the left, a story per problem
+     on the right (thread, brain, answer), the problems strip under it. The STORY_* places come from _home_story.py. -->
+{{STORY_STYLE}}
+<section class="hero hx">
   <img class="wash" src="/assets/brand/logo-mark.svg" alt="" style="right:-170px;top:-120px;width:640px;height:640px" />
   <div class="wrap">
-    <div class="hero-copy">
-      <a class="hero-pill" href="#pricing"><b>Holiday price</b><span>$29 your first year, regularly $39. Ends Jan 31</span><em class="days-left"></em></a>
-      <h1>Give your Claude Projects a Shared Brain</h1>
-      <p class="sub">Your notes are spread across 40 chats, and Claude forgets what you decided yesterday. AI Project Hub keeps every Claude chat, Code thread, and decision for a project in one place, so Claude Code starts each reply already knowing what you agreed on.</p>
-      <div class="hero-ctas">
+    <div class="a-grid">
+      <div class="a-copy"><a class="hero-pill" href="#pricing"><b>Holiday price</b><span>$29 your first year, regularly $39. Ends Jan 31</span><em class="days-left"></em></a>
+        <h1 class="hx-k">One home for everything you do in Claude Code</h1>
+        <div class="stack">{{STORY_LINES}}</div>
+        <div class="hero-ctas">
         <a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a>
         <a class="btn btn-line" href="#pricing">Get Pro for $29/year</a>
       </div>
-      <ul class="trust">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>30-day money-back guarantee</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>About $2.42 a month your first year</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Runs on your Claude Pro or Max plan</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg><a href="#pricing">Free version, no card needed</a></li>
-      </ul>
+        <p class="hx-trust">Free for Windows and Mac. Runs Anthropic's own Claude Code on your own Claude plan.</p>
+      </div>
+      <div class="stage">{{STORY_STAGE}}</div>
     </div>
-    <div class="hero-shot"><img src="/assets/shots/hero-devices.png" alt="AI Project Hub on a desktop, a tablet, and a laptop" width="1080" height="724" /></div>
+    <div class="pnav">{{STORY_NAV}}</div>
   </div>
-  <svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffffff" d="M790.5,93.1c-59.3-5.3-116.8-18-192.6-50c-29.6-12.7-76.9-31-100.5-35.9c-23.6-4.9-52.6-7.8-75.5-5.3c-10.2,1.1-22.6,1.4-50.1,7.4c-27.2,6.3-58.2,16.6-79.4,24.7c-41.3,15.9-94.9,21.9-134,22.6C72,58.2,0,25.8,0,25.8V100h1000V65.3c0,0-51.5,19.4-106.2,25.7C839.5,97,814.1,95.2,790.5,93.1z"/></svg>
+  <i class="tick"></i><svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffffff" d="M790.5,93.1c-59.3-5.3-116.8-18-192.6-50c-29.6-12.7-76.9-31-100.5-35.9c-23.6-4.9-52.6-7.8-75.5-5.3c-10.2,1.1-22.6,1.4-50.1,7.4c-27.2,6.3-58.2,16.6-79.4,24.7c-41.3,15.9-94.9,21.9-134,22.6C72,58.2,0,25.8,0,25.8V100h1000V65.3c0,0-51.5,19.4-106.2,25.7C839.5,97,814.1,95.2,790.5,93.1z"/></svg>
 </section>
 
-<!-- 2. #5 + the pain table: sound familiar? -->
-<section class="plain">
-  <div class="wrap">
-    <div class="sec-head"><span class="kicker">Sound familiar?</span><h2>The everyday problems AI Project Hub solves on day one</h2></div>
-    <div class="pain-grid">
-      <div class="pain"><span>Shared brain</span><q>I explain my project to Claude again every time I open a new chat.</q><p>Claude already knows what you decided last week, in every Claude Code thread in that project's group.</p></div>
-      <div class="pain"><span>Groups</span><q>I have 60 chats and threads and can't find the one where we settled the pricing.</q><p>Every client or product gets its own home, and everything about it lives there.</p></div>
-      <div class="pain"><span>Bots</span><q>I'd automate this if I could write code, or had the time.</q><p>Describe the job in a sentence, test it once, and it runs on a schedule.</p></div>
-      <div class="pain"><span>One window</span><q>I've got the Claude app, two terminals, and a browser open, and I still lose track.</q><p>All your Claude Code threads and claude.ai chats in one list, and you can reply from there.</p></div>
-      <div class="pain"><span>Two devices</span><q>My work is on the office PC and I'm on my laptop at home.</q><p>Open the laptop and everything from your desktop is there, live.</p></div>
-      <div class="pain"><span>Sharing</span><q>I want to show my partner this thread, but we'd both need a business plan.</q><p>Share threads with anyone you invite. No Claude Team or Claude Enterprise plan needed.</p></div>
-    </div>
-  </div>
-</section>
+<!-- 2. the problems, one box: pick one on the left, see it on the right (ads land on #id; _home_story.py) -->
+{{PROBLEMS}}
 
 <!-- 3. #18 split: Groups on its own -->
 <section class="split" id="groups" style="padding-top:20px">
@@ -162,7 +149,7 @@
       <div><span class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg></span><p><b>claude.ai chats</b><span>Your chats and Projects next to your code threads.</span></p></div>
       <div><span class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l11-11-4-4L4 16z"/></svg></span><p><b>A better reply box</b><span>Paste pictures, mention files with @, and queue a message while Claude works.</span></p></div>
       <div><span class="ic c-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></span><p><b>Files Claude mentions</b><span>Click a file name to read it with an outline and search.</span></p></div>
-      <div><span class="ic c-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></svg></span><p><b>Claude usage at a glance</b><span>Your session and weekly limits on Today, with when each resets.</span></p></div>
+      <div><span class="ic c-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M5 17h7M8.5 13v4"/><rect x="16" y="9" width="6" height="11" rx="1.5"/></svg></span><p><b>Work from any computer</b><span>Link your laptop to your desktop and pick up any thread where you left it.</span></p></div>
       <div><span class="ic c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span><p><b>Teams</b><span>Share threads, projects, and groups with the people you invite.</span></p></div>
     </div>
   </div>
@@ -236,4 +223,4 @@
     <div><p>Regularly $39 a year. About $2.42 a month when you sign up by January 31, 2027. Not for you? Cancel within 30 days for a refund.</p><a class="btn btn-white" href="#pricing">Get Pro for $29/year</a></div>
   </div>
 </section>
-
+{{STORY_SCRIPT}}

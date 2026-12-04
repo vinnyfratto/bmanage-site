@@ -32,11 +32,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/site.css?v=202612032052" />
+  <link rel="stylesheet" href="/site.css?v=202612032245" />
   <script src="/assets/bm-config.js" defer></script>
   <script src="/assets/bm-track.js" defer></script>
   <script src="/assets/bm-download.js" defer></script>
-  <script type="module" src="/assets/bm-auth.js?v=202612032052"></script>
+  <script type="module" src="/assets/bm-auth.js?v=202612032245"></script>
 </head>
 <body>
 <div class="sitebar">
@@ -61,41 +61,474 @@
 
 <!-- The home page body (Nov 29: the reviewed mockup, _Mockups/chris-review/). _build.py wraps it in the shared
      ticker, header, and footer (which also holds the Enterprise form). Styles: /site.css. -->
-<!-- 1. hero, v3: #8 the pains open the sentence, #13 subheadline, #12 guarantee, #3 #4 #16 price, #11 any Claude plan -->
-<section class="hero centered">
+<!-- 1. hero (Dec 3, the reviewed mockup _Mockups/hero-a/): the problem and the answer on the left, a story per problem
+     on the right (thread, brain, answer), the problems strip under it. The STORY_* places come from _home_story.py. -->
+<style>
+/* the hero story and the problems box (_home_story.py) */
+.px-pain .b { font-size:13.5px; line-height:1.45; padding:9px 12px; border-radius:10px; margin-bottom:9px; max-width:92%; }
+.px-pain .b.you { background:#5b6475; color:#fff; margin-left:auto; border-bottom-right-radius:3px; }
+.px-pain .b.cl { background:#fff; border:1px solid #e1e5ec; border-bottom-left-radius:3px; }
+.px-pain .sysl { font-size:12px; color:#6b7689; text-align:center; border-top:1px dashed #c3cad6; padding-top:6px; margin:4px 0 10px; }
+.px-pain .errl { font-size:13px; color:#9b2c1d; background:#fdecea; border-radius:6px; padding:8px 10px; margin-bottom:9px; }
+.px-pain .term { font:12.5px/1.7 Consolas,'Cascadia Mono',monospace; color:#d7dde8; background:#0f1726; padding:0 12px; }
+.px-pain .term.a1 { border-radius:6px 6px 0 0; padding-top:8px; }
+.px-pain .note { font-size:13px; font-style:italic; color:#8a3b22; margin-top:12px; }
+/* the group's flow chart, as the app draws it */
+.flow { --g:#b45309; background-color:#e8ecf2; background-image:radial-gradient(#c4ccd8 1px, transparent 1.2px); background-size:14px 14px; border-radius:8px; padding:16px 14px; }
+.f-lab { display:flex; align-items:center; justify-content:center; gap:6px; font-size:10.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--g); margin-bottom:4px; }
+.f-group { width:56%; margin:0 auto; background:#fff; border:2px solid var(--g); border-top-width:5px; border-radius:8px; text-align:center; padding:8px 10px 9px; box-shadow:0 0 0 4px color-mix(in srgb, var(--g) 14%, transparent), 0 4px 12px rgba(2,11,26,.08); }
+.f-group b { display:block; font-size:15.5px; } .f-group small { font-size:11.5px; color:#6b7689; }
+.f-stem { width:2px; height:18px; margin:0 auto; background:#a9b4c8; position:relative; }
+.f-stem::before, .f-stem::after { content:""; position:absolute; left:-3px; width:8px; height:8px; border-radius:50%; background:#fff; border:2px solid #a9b4c8; box-sizing:border-box; }
+.f-stem::before { top:-4px; } .f-stem::after { bottom:-4px; }
+.f-brain { width:80%; margin:0 auto; background:#fff; border:1px solid #dde3ec; border-radius:8px; padding:9px 12px 8px; box-shadow:0 4px 12px rgba(2,11,26,.07); }
+.f-brain .f-lab { justify-content:flex-start; margin-bottom:6px; }
+.br-row { font-size:12.5px; line-height:1.4; padding:3px 6px; margin:0 -6px 2px; border-radius:4px; color:#26324a; }
+.br-row b { font-weight:700; color:#0C1930; }
+.br-row.new { background:#fff4d6; box-shadow:inset 3px 0 0 #f5b942; }
+.br-foot { display:flex; justify-content:space-between; gap:8px; border-top:1px solid #e6ebf3; margin-top:7px; padding-top:6px; font-size:11px; color:#6b7689; }
+.br-foot span { display:flex; align-items:center; gap:5px; }
+.f-bus { display:block; width:100%; height:26px; overflow:visible; }
+.f-bus path { fill:none; stroke:#a9b4c8; stroke-width:2; }
+.f-kids { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.f-kid { position:relative; background:#fff; border:1px solid #dde3ec; border-left:4px solid var(--g); border-radius:8px; padding:8px 10px 9px; font-size:12px; box-shadow:0 3px 10px rgba(2,11,26,.06); min-width:0; }
+.f-kid::before { content:""; position:absolute; left:calc(50% - 4px); top:-5px; width:8px; height:8px; border-radius:50%; background:#fff; border:2px solid #a9b4c8; box-sizing:border-box; }
+.k-lab { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--g); margin-bottom:3px; }
+.f-kid em { display:block; margin-top:5px; font-style:normal; font-size:11px; font-weight:600; color:#1e3a8a; }
+.f-kid em.src { color:#8a6d1f; } .f-kid em.bad { color:#b42318; }
+.f-kid b { display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.f-kid small { display:block; color:#6b7689; font-size:11px; }
+.f-kid.hl { border-color:var(--g); box-shadow:0 0 0 2px var(--g), 0 6px 16px rgba(2,11,26,.12); }
+.f-kid.bad { border-left-color:#b42318; }
+.k-reply { margin-top:7px; font-size:12px; line-height:1.4; background:#f3f6fb; border-radius:6px; padding:6px 8px; color:#0C1930; }
+.f-usage { margin-top:10px; background:#fff; border:1px solid #dde3ec; border-radius:8px; padding:8px 12px 4px; }
+.f-usage .k-lab { color:#1e3a8a; }
+.meter { display:grid; grid-template-columns:150px 1fr 36px; align-items:center; gap:10px; font-size:12px; margin:4px 0 8px; }
+.meter i { height:6px; border-radius:3px; background:#e6ebf3; overflow:hidden; } .meter u { display:block; height:100%; background:#1e3a8a; }
+.meter.warn u { background:#d98a1c; } .meter b { text-align:right; } .meter small { grid-column:1/-1; margin-top:-6px; color:#6b7689; font-size:11px; }
+@keyframes pop { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@media (max-width: 900px) { .f-kids { grid-template-columns:1fr; } .f-bus, .f-kid::before { display:none; } .f-kid { margin-top:8px; } }
+/* hero A with the chat */
+.hx { padding:118px 0 120px; --dur:15s; }
+.hx .wrap { position:relative; z-index:2; max-width:1280px; }
+.hx .wave { height:110px; }
+.hx .hero-pill { margin-bottom:18px; }
+.hx-k { font-size:15px !important; font-weight:600 !important; letter-spacing:.4px; color:#9fc3ff; line-height:1.4 !important; margin:0 0 18px !important; max-width:none !important; }
+.hx .lab { display:block; font-size:11.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#B8C2D3; margin-bottom:8px; }
+.hx .lab.sol { color:#7fb6ff; }
+.hx-q { font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:600; color:#fff; margin:0 0 22px !important; max-width:none !important; }
+.hx-a { font-size:19px !important; line-height:1.45 !important; color:#e6eeff !important; margin:0 !important; max-width:none !important; }
+.hx .hero-ctas { margin-top:26px; }
+.hx .btn { padding:14px 26px; font-size:15.5px; }
+.hx-trust { color:#B8C2D3 !important; font-size:13.5px; margin:12px 0 0 !important; max-width:none !important; }
+.a-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:56px; align-items:center; }
+.stack { display:grid; }
+.stack > * { grid-area:1/1; align-self:center; opacity:0; visibility:hidden; transition:opacity .4s, visibility 0s .4s; }
+.stack > .on { opacity:1; visibility:visible; transition:opacity .4s; }
+/* the strip of problems */
+.pnav { display:grid; grid-template-columns:repeat(6,1fr); margin-top:36px; }
+.pick { font:inherit; cursor:pointer; background:none; border:0; color:inherit; text-align:left; position:relative; }
+.pn { padding:12px 10px 10px; color:#9fb0cc; font-size:13.5px; line-height:1.3; border-top:1px solid rgba(255,255,255,.16); }
+.pn span { display:block; font-size:11px; font-weight:700; color:#6f84a8; margin-bottom:2px; }
+.pn em { font-style:normal; }
+.pn:hover, .pn.on { color:#fff; } .pn.on span { color:#7fb6ff; } .pn.on em { font-weight:600; }
+.prog { position:absolute; left:0; top:-1px; height:2px; width:0; background:#fff; }
+.pn.on .prog { animation:fill var(--dur) linear forwards; }
+.tick { position:absolute; width:1px; height:1px; opacity:0; }
+.tick.run { animation:fill var(--dur) linear forwards; }
+@keyframes fill { from { width:0; } to { width:100%; } }
+.hx.hold .tick, .hx.hold .prog, .hx.hold .story.on, .hx.hold .story.on * { animation-play-state:paused !important; }
+.held { position:absolute; right:0; top:14px; font-size:12px; font-weight:600; color:#B8C2D3; opacity:0; transition:opacity .2s; pointer-events:none; }
+.hx.hold .held { opacity:1; }
+/* the story: thread, brain, thread */
+.stage { display:grid; position:relative; }
+.story { grid-area:1/1; position:relative; height:530px; opacity:0; visibility:hidden; transition:opacity .4s, visibility 0s .4s; }
+.story.on { opacity:1; visibility:visible; transition:opacity .4s; }
+/* the caption: one line saying what the story shows right now */
+.cap { position:absolute; left:0; right:0; top:0; height:50px; display:grid; }
+.cap p { grid-area:1/1; align-self:center; display:flex; align-items:center; gap:9px; margin:0 !important; max-width:none !important; font-size:14.5px !important; line-height:1.3 !important; color:#fff !important; opacity:0; }
+.cap svg { flex:none; width:18px; height:18px; color:#7fb6ff; }
+.cap em { font-style:normal; font-weight:700; color:#7fb6ff; margin-right:4px; }
+.story.on .c1 { animation:cap1 var(--dur) both; }
+.story.on .c2 { animation:cap2 var(--dur) both; }
+.story.on .c3 { animation:cap3 var(--dur) both; }
+@keyframes cap1 { 0% { opacity:0; transform:translateY(4px); } 2%, 13% { opacity:1; transform:none; } 15%, 100% { opacity:0; transform:translateY(-4px); } }
+@keyframes cap2 { 0%, 14% { opacity:0; transform:translateY(4px); } 16%, 52% { opacity:1; transform:none; } 54%, 100% { opacity:0; transform:translateY(-4px); } }
+@keyframes cap3 { 0%, 53% { opacity:0; transform:translateY(4px); } 55%, 100% { opacity:1; transform:none; } }
+.v { position:absolute; inset:50px 0 0 0; border-radius:10px; box-shadow:0 18px 50px rgba(0,0,0,.35); color:#0C1930; text-align:left; opacity:0; }
+.story.on .v-chat { animation:chatview var(--dur) both; }
+.story.on .v-brain { animation:brainview var(--dur) both; }
+@keyframes chatview { 0%, 13% { opacity:1; transform:none; } 16%, 52% { opacity:0; transform:scale(.98); } 55%, 100% { opacity:1; transform:none; } }
+@keyframes brainview { 0%, 13% { opacity:0; transform:scale(.98); } 16%, 52% { opacity:1; transform:none; } 55%, 100% { opacity:0; transform:scale(.98); } }
+/* the thread, as the app draws it */
+.v-chat { background:#fff; display:flex; flex-direction:column; overflow:hidden; }
+.th-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:14px 18px 11px; border-bottom:3px solid var(--g); }
+.th-h b { font-size:16px; }
+.th-h span { display:flex; align-items:center; gap:6px; font-size:12.5px; color:#6b7689; white-space:nowrap; }
+.th-body { flex:1; padding:18px 18px 8px; background:#f6f8fb; overflow:hidden; }
+.m { font-size:14.5px; line-height:1.55; border-radius:10px; margin-bottom:12px; }
+.m.you { background:#1e3a8a; color:#fff; padding:10px 14px; max-width:78%; margin-left:auto; border-bottom-right-radius:3px; }
+.m.cl { background:#fff; border:1px solid #e1e5ec; padding:12px 14px 4px; }
+.m.cl p { margin:0 0 9px !important; color:#0C1930 !important; font-size:14.5px; max-width:none !important; }
+.m code { font:12.5px Consolas,'Cascadia Mono',monospace; background:#eef2f8; border-radius:4px; padding:1px 5px; }
+.m-lab, .m-status { display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--g); margin-bottom:8px; }
+.m-status { padding:2px 4px; }
+.m-status i { font-style:normal; animation:dot 1.2s infinite; } .m-status i:nth-child(3) { animation-delay:.2s; } .m-status i:nth-child(4) { animation-delay:.4s; }
+@keyframes dot { 0%, 100% { opacity:.2; } 50% { opacity:1; } }
+.c-sys { font-size:12px; color:#6b7689; text-align:center; border-top:1px dashed #c3cad6; padding-top:6px; margin:0 0 14px; }
+.th-reply { display:flex; justify-content:space-between; align-items:center; margin:10px 14px 14px; border:1px solid #d5dbe5; border-radius:8px; padding:10px 12px; font-size:13.5px; color:#8a93a3; }
+.th-reply em { font-style:normal; font-size:12.5px; font-weight:600; color:#fff; background:#1e3a8a; border-radius:5px; padding:4px 12px; }
+/* thread timing: prompt, reading, (brain), answer */
+.story.on .m.you { animation:pop .4s .3s both; }
+.story.on .c-sys { animation:pop .4s .1s both; }
+.story.on .m-status { animation:status var(--dur) both; }
+@keyframes status { 0%, 6% { opacity:0; height:auto; } 8%, 52% { opacity:1; } 54%, 100% { opacity:0; height:0; margin:0; padding:0; overflow:hidden; } }
+.story.on .m.cl { animation:pop .4s 8.4s both; }
+.story.on .ap1 { animation:pop .5s 8.8s both; }
+.story.on .ap2 { animation:pop .5s 10s both; }
+/* the brain */
+.v-brain { padding:16px 16px 12px; display:flex; flex-direction:column; justify-content:center; }
+.v-brain .f-group { width:52%; }
+.v-brain .f-brain { width:86%; }
+.v-brain .br-row { font-size:13px; }
+.v-brain .f-kids { align-items:start; }
+.bus { display:block; width:100%; height:36px; overflow:visible; }
+.ln { fill:none; stroke-width:2; stroke-dasharray:6 5; opacity:0; }
+.ln.in { stroke:#d99a1c; } .ln.out { stroke:#1e3a8a; stroke-width:2.5; }
+.story.on .ln.in { animation:show .3s 3.4s forwards, flow .7s linear infinite; }
+.story.on .ln.out { animation:show .3s 5.2s forwards, flow .7s linear infinite; }
+@keyframes show { to { opacity:1; } }
+@keyframes flow { from { stroke-dashoffset:22; } to { stroke-dashoffset:0; } }
+.f-kid.src { border-left-color:#d99a1c; }
+.f-kid.src .k-lab { color:#a86f0c; }
+.story.on .v-brain .f-group { animation:pop .4s 2.3s both; }
+.story.on .v-brain .f-stem { animation:pop .4s 2.4s both; }
+.story.on .v-brain .f-brain { animation:pop .4s 2.6s both; }
+.story.on .f-kid.src { animation:pop .4s 3s both; }
+.story.on .br-row.lit { animation:lit .8s 4.2s both; }
+@keyframes lit { from { background:transparent; box-shadow:none; } 40% { background:#ffe08a; } to { background:#fff4d6; box-shadow:inset 3px 0 0 #f5b942; } }
+.story.on .f-kid.act { animation:pop .4s 4.9s both, ring .5s 5.6s both; }
+@keyframes ring { to { border-color:#1e3a8a; box-shadow:0 0 0 2px #1e3a8a, 0 6px 16px rgba(2,11,26,.12); } }
+.legendline { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px; font-size:11.5px; color:#6b7689; }
+.li { width:22px; height:0; border-top:2px dashed; } .li.in { border-color:#d99a1c; } .li.out { border-color:#1e3a8a; margin-left:14px; }
+@media (prefers-reduced-motion: reduce) { .story.on *, .story.on .v { animation:none !important; opacity:1; } .story.on .v-chat { display:none; } .ln { opacity:1; } .cap { display:none; } }
+@media (max-width: 900px) { .story { height:700px; } .v-brain { padding:12px 10px 10px; justify-content:flex-start; } .v-brain .f-group { width:70%; } .v-brain .f-brain { width:100%; } }
+@media (max-width: 900px) { .a-grid { grid-template-columns:1fr; } .pnav { grid-template-columns:repeat(3,1fr); } }
+/* the problems box */
+/* the problems box */
+.px { display:grid; grid-template-columns:minmax(280px, 380px) 1fr; background:#fff; border:1px solid #e1e6ee; border-radius:12px; box-shadow:0 18px 50px rgba(2,11,26,.08); overflow:hidden; margin-top:10px; text-align:left; }
+.px-l { background:#f6f8fb; border-right:1px solid #e6ebf3; padding:10px 0; }
+.px-i { display:flex; gap:14px; width:100%; font:inherit; text-align:left; background:none; border:0; border-left:3px solid transparent; padding:14px 20px 14px 17px; cursor:pointer; color:#3c4a63; }
+.px-i + .px-i { border-top:1px solid #e6ebf3; }
+.px-n { flex:none; font-size:12px; font-weight:700; color:#8a93a3; padding-top:2px; }
+.px-t { font-size:14.5px; line-height:1.4; }
+.px-t em { display:block; font-style:normal; font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#8a93a3; margin-bottom:3px; }
+.px-i:hover { background:#eef2f8; color:#0C1930; }
+.px-i.on { background:#fff; border-left-color:#1e3a8a; color:#0C1930; font-weight:600; margin-right:-1px; position:relative; }
+.px-i.on .px-n, .px-i.on em { color:#1e3a8a; }
+.px-r { display:grid; padding:28px 32px 26px; min-width:0; }
+.px-p { grid-area:1/1; display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .3s, visibility 0s .3s; min-width:0; }
+.px-p.on { opacity:1; visibility:visible; transition:opacity .3s; }
+.px-q { display:none; }
+.px-lab { display:block; font-size:11.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#1e3a8a; margin-bottom:8px; }
+.px-copy h3 { font-size:22px; line-height:1.3; margin:0 0 8px; color:#0C1930; }
+.px-copy p { font-size:15.5px; line-height:1.6; color:#3c4a63; margin:0 !important; max-width:none !important; }
+.px-sw { display:flex; gap:22px; border-bottom:1px solid #e6ebf3; margin:22px 0 14px; }
+.px-b { font:inherit; font-size:13.5px; color:#6b7689; background:none; border:0; padding:6px 0 9px; cursor:pointer; position:relative; }
+.px-b:hover { color:#0C1930; }
+.px[data-v="pain"] .px-b[data-v="pain"], .px[data-v="fix"] .px-b[data-v="fix"] { color:#0C1930; font-weight:600; }
+.px[data-v="pain"] .px-b[data-v="pain"]::after, .px[data-v="fix"] .px-b[data-v="fix"]::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:#1e3a8a; }
+.px[data-v="pain"] .px-b[data-v="pain"]::after { background:#8a93a3; }
+.px-v { display:grid; flex:1; }
+.px-pain, .px-fix { grid-area:1/1; transition:opacity .25s; }
+.px[data-v="fix"] .px-pain, .px[data-v="pain"] .px-fix { opacity:0; visibility:hidden; }
+.px-pain { background:#f5f6f8; border:1px solid #e6e9ef; border-radius:8px; padding:14px 16px; align-self:start; }
+.px-ph { font-size:12px; color:#8a93a3; margin-bottom:12px; }
+.px-fix .flow { padding:18px 16px; }
+.px-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; }
+.px-next { font:inherit; font-size:14px; font-weight:600; color:#1e3a8a; background:none; border:0; cursor:pointer; display:flex; align-items:center; gap:6px; padding:8px 0; }
+.px-next:hover { text-decoration:underline; }
+@media (max-width: 900px) {
+  .px { grid-template-columns:1fr; }
+  .px-l { display:flex; overflow-x:auto; padding:0; border-right:0; border-bottom:1px solid #e6ebf3; scrollbar-width:none; }
+  .px-i { flex:none; width:auto; gap:6px; border-left:0; border-bottom:2px solid transparent; padding:12px 14px; }
+  .px-i + .px-i { border-top:0; }
+  .px-i.on { border-bottom-color:#1e3a8a; margin:0; }
+  .px-n { padding-top:0; font-size:11px; }
+  .px-t { font-size:0; white-space:nowrap; }
+  .px-t em { display:inline; font-size:13.5px; letter-spacing:0; text-transform:none; margin:0; color:inherit; }
+  .px-q { display:block; font-size:19px !important; line-height:1.3 !important; font-weight:600; color:#0C1930 !important; margin:0 0 16px !important; }
+  .px-r { padding:20px 16px; }
+}
+</style>
+<section class="hero hx">
   <img class="wash" src="/assets/brand/logo-mark.svg" alt="" style="right:-170px;top:-120px;width:640px;height:640px" />
   <div class="wrap">
-    <div class="hero-copy">
-      <a class="hero-pill" href="#pricing"><b>Holiday price</b><span>$29 your first year, regularly $39. Ends Jan 31</span><em class="days-left"></em></a>
-      <h1>Give your Claude Projects a Shared Brain</h1>
-      <p class="sub">Your notes are spread across 40 chats, and Claude forgets what you decided yesterday. AI Project Hub keeps every Claude chat, Code thread, and decision for a project in one place, so Claude Code starts each reply already knowing what you agreed on.</p>
-      <div class="hero-ctas">
+    <div class="a-grid">
+      <div class="a-copy"><a class="hero-pill" href="#pricing"><b>Holiday price</b><span>$29 your first year, regularly $39. Ends Jan 31</span><em class="days-left"></em></a>
+        <h1 class="hx-k">One home for everything you do in Claude Code</h1>
+        <div class="stack"><div data-p="forgets"><span class="lab">The problem</span><p class="hx-q">&ldquo;I explain my project to Claude every single morning.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Every new thread starts already knowing the project and what you decided.</p></div><div data-p="compaction"><span class="lab">The problem</span><p class="hx-q">&ldquo;After compaction, Claude suggested the fix we already threw out.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Decisions live in the brain, outside the thread, so condensing never loses them.</p></div><div data-p="sessions"><span class="lab">The problem</span><p class="hx-q">&ldquo;I have 400 sessions and can&#x27;t find the one from Tuesday.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Every session from the Claude app and the terminal, by project, named and searchable.</p></div><div data-p="chats"><span class="lab">The problem</span><p class="hx-q">&ldquo;My claude.ai chat and my Claude Code session have no idea about each other.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Your claude.ai chats and Code threads share one brain for the project.</p></div><div data-p="devices"><span class="lab">The problem</span><p class="hx-q">&ldquo;My Claude sessions are on my desktop. On my laptop, I start from zero.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Link your laptop to your desktop and keep working in the same threads from anywhere.</p></div><div data-p="bots"><span class="lab">The problem</span><p class="hx-q">&ldquo;My scheduled run failed overnight and nothing told me.&rdquo;</p>
+        <span class="lab sol">With AI Project Hub</span><p class="hx-a">Bots run on a schedule, even with the app closed, and every result lands in your Inbox.</p></div></div>
+        <div class="hero-ctas">
         <a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a>
         <a class="btn btn-line" href="#pricing">Get Pro for $29/year</a>
       </div>
-      <ul class="trust">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>30-day money-back guarantee</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>About $2.42 a month your first year</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Runs on your Claude Pro or Max plan</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg><a href="#pricing">Free version, no card needed</a></li>
-      </ul>
+        <p class="hx-trust">Free for Windows and Mac. Runs Anthropic's own Claude Code on your own Claude plan.</p>
+      </div>
+      <div class="stage"><div class="story" data-p="forgets" style="--g:#b45309">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Harbor Coffee brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>New thread</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>harbor-store · Harbor Coffee group</span></div>
+        <div class="th-body">
+          <div class="m you">Pick up the checkout work from Friday.</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Harbor Coffee brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Harbor Coffee brain</div><p class="ap1">Picking up from Friday. Cart and address are done, so next is the payment step in <code>checkout/payment.ts</code>.</p><p class="ap2">Checkout has to ship before the spring menu, so I&#x27;ll wire up cards first and leave Apple Pay for later. Then the loyalty form.</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row lit"><b>Decided</b> Checkout ships before the spring menu (Nov 20)</div><div class="br-row lit"><b>Now</b> Payment step next, then the loyalty form</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Spring menu plan</b><small>claude.ai · Nov 20</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>New thread</b><small>harbor-store · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Checkout, part 1</b><small>harbor-store · Fri</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><div class="story" data-p="compaction" style="--g:#0f766e">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Ledger brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>Fix double payouts</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>payouts-api · Ledger group</span></div>
+        <div class="th-body"><div class="c-sys">Thread condensed: 180K to 6K tokens</div>
+          <div class="m you">Still seeing double payouts. What&#x27;s the fix?</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Ledger brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Ledger brain</div><p class="ap1">The nightly review traced it to retries in <code>transfer()</code>.</p><p class="ap2">Not a Redis lock: that deadlocked under load on Nov 18. Instead, a row lock on the payout (<code>SELECT ... FOR UPDATE</code>) plus an idempotency key on each retry. Want me to write it?</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Ledger</b><small>1 project · 3 threads</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Payouts service for the Ledger app</div><div class="br-row lit"><b>Decided</b> No Redis lock on payouts: it deadlocked under load (Nov 18)</div><div class="br-row lit"><b>Now</b> Double payouts traced to retries in transfer() (Dec 2)</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 3 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Load test results</b><small>payouts-api · Nov 18</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Fix double payouts</b><small>payouts-api · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bot</div><b>Nightly code review</b><small>Dec 2 · 1 finding</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><div class="story" data-p="sessions" style="--g:#15803d">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Northwind Clinic brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>New thread</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>patient-portal · Northwind Clinic group</span></div>
+        <div class="th-body">
+          <div class="m you">Where did we land on the invoice PDF fix?</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Northwind Clinic brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Northwind Clinic brain</div><p class="ap1">From Tuesday&#x27;s thread &quot;Invoice PDF fix&quot;: invoices now render on the server, and the page breaks are fixed.</p><p class="ap2">What&#x27;s left is the fonts. The clinic&#x27;s logo font isn&#x27;t embedded in <code>invoice-pdf.ts</code>. Want me to embed it now?</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Northwind Clinic</b><small>1 project · 214 threads</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Patient portal for Northwind Clinic</div><div class="br-row lit"><b>Decided</b> Invoices render on the server, not in the browser (Tue)</div><div class="br-row lit"><b>Now</b> Invoice PDF: page breaks fixed, fonts left</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 214 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Invoice PDF fix</b><small>Starred · Tue</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>New thread</b><small>patient-portal · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Invoice email wording</b><small>claude.ai · Mon</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><div class="story" data-p="chats" style="--g:#1d4ed8">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Trailhead brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>Paywall screen</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>trailhead-app · Trailhead group</span></div>
+        <div class="th-body">
+          <div class="m you">Build the paywall screen.</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Trailhead brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Trailhead brain</div><p class="ap1">Building it with the pricing you settled in the claude.ai chat &quot;Pricing&quot;: $4.99 a month or $39 a year.</p><p class="ap2">Yearly goes first with &quot;Save 35%&quot;, per the brand guide. Starting with <code>PaywallScreen.tsx</code>.</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Trailhead</b><small>1 project · 2 chats</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Trail map app for iPhone and Android</div><div class="br-row lit"><b>Decided</b> $4.99 a month or $39 a year (Dec 1)</div><div class="br-row lit"><b>Decided</b> Show the yearly plan first, with &quot;Save 35%&quot;</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 2 chats, 26 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Pricing</b><small>claude.ai · Dec 1</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Paywall screen</b><small>trailhead-app · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>File</div><b>brand-guide.md</b><small>trailhead-app</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><div class="story" data-p="devices" style="--g:#b45309">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Harbor Coffee brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>Checkout, part 2</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>harbor-store · Harbor Coffee group</span></div>
+        <div class="th-body"><div class="c-sys">Laptop, linked to Office desktop</div>
+          <div class="m you">On my laptop now. Where were we?</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Harbor Coffee brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Harbor Coffee brain</div><p class="ap1">Same thread you had open on your desktop. Cards work, and the last test passed at 6:40 PM.</p><p class="ap2">Next is the receipt email in <code>checkout/receipt.ts</code>. Apple Pay waits until after the spring menu. Want me to start it?</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row lit"><b>Now</b> Payment step: cards done, receipt email next</div><div class="br-row lit"><b>Decided</b> Apple Pay waits until after the spring menu</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Device</div><b>Office desktop</b><small>Primary device · online</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Checkout, part 2</b><small>harbor-store · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Checkout, part 1</b><small>harbor-store · Fri</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><div class="story" data-p="bots" style="--g:#b45309">
+      <div class="cap" aria-hidden="true"><p class="c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>In your thread</em> You ask Claude a question</span></p><p class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg><span><em>Behind the scenes</em> Claude gets the Harbor Coffee brain</span></p><p class="c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><span><em>Back in your thread</em> Claude answers with it</span></p></div>
+      <div class="v v-chat">
+        <div class="th-h"><b>New thread</b><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>harbor-store · Harbor Coffee group</span></div>
+        <div class="th-body">
+          <div class="m you">Anything break overnight?</div>
+          <div class="m-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Reading the Harbor Coffee brain<i>.</i><i>.</i><i>.</i></div>
+          <div class="m cl"><div class="m-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Used the Harbor Coffee brain</div><p class="ap1">Two things, both in your Inbox. The nightly review flagged a missing null check in <code>cart.ts</code> and an unhandled payment timeout.</p><p class="ap2">Secrets watch stopped at its token limit at 3:00 AM, so it didn&#x27;t finish. Want me to fix the two findings first?</p></div>
+        </div>
+        <div class="th-reply"><span>Reply to Claude...</span><em>Send</em></div>
+      </div>
+      <div class="v v-brain flow">
+        <div class="f-group"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem"></div>
+        <div class="f-brain"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row lit"><b>Now</b> Nightly review: 2 issues in checkout (Dec 3)</div><div class="br-row lit"><b>Now</b> Secrets watch stopped at its token limit (Dec 3)</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 2 bots, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated just now</span></div></div>
+        <svg class="bus" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ln in" d="M50 40 C50 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln in" d="M250 40 C250 18 150 22 150 0" vector-effect="non-scaling-stroke"/>
+          <path class="ln out" d="M150 0 V40" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bot</div><b>Nightly code review</b><small>2:04 AM · 2 findings</small></div><div class="f-kid act"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>New thread</b><small>harbor-store · now</small></div><div class="f-kid src"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bot</div><b>Secrets watch</b><small>3:00 AM · stopped early</small></div></div>
+        <div class="legendline"><span class="li in"></span>Fed the brain<span class="li out"></span>Goes to your thread</div>
+      </div>
+    </div><span class="held" aria-hidden="true">Paused</span></div>
     </div>
-    <div class="hero-shot"><picture><source srcset="/assets/shots/hero-devices.webp" type="image/webp" /><img fetchpriority="high" src="/assets/shots/hero-devices.png" alt="AI Project Hub on a desktop, a tablet, and a laptop" width="1080" height="724" /></picture></div>
+    <div class="pnav"><button type="button" class="pick pn" data-p="forgets"><span>01</span><em>Claude forgets</em><i class="prog"></i></button><button type="button" class="pick pn" data-p="compaction"><span>02</span><em>Compaction loses decisions</em><i class="prog"></i></button><button type="button" class="pick pn" data-p="sessions"><span>03</span><em>Lost sessions</em><i class="prog"></i></button><button type="button" class="pick pn" data-p="chats"><span>04</span><em>Chat and Code don&#x27;t talk</em><i class="prog"></i></button><button type="button" class="pick pn" data-p="devices"><span>05</span><em>Stuck on one computer</em><i class="prog"></i></button><button type="button" class="pick pn" data-p="bots"><span>06</span><em>Silent overnight runs</em><i class="prog"></i></button></div>
   </div>
-  <svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffffff" d="M790.5,93.1c-59.3-5.3-116.8-18-192.6-50c-29.6-12.7-76.9-31-100.5-35.9c-23.6-4.9-52.6-7.8-75.5-5.3c-10.2,1.1-22.6,1.4-50.1,7.4c-27.2,6.3-58.2,16.6-79.4,24.7c-41.3,15.9-94.9,21.9-134,22.6C72,58.2,0,25.8,0,25.8V100h1000V65.3c0,0-51.5,19.4-106.2,25.7C839.5,97,814.1,95.2,790.5,93.1z"/></svg>
+  <i class="tick"></i><svg class="wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffffff" d="M790.5,93.1c-59.3-5.3-116.8-18-192.6-50c-29.6-12.7-76.9-31-100.5-35.9c-23.6-4.9-52.6-7.8-75.5-5.3c-10.2,1.1-22.6,1.4-50.1,7.4c-27.2,6.3-58.2,16.6-79.4,24.7c-41.3,15.9-94.9,21.9-134,22.6C72,58.2,0,25.8,0,25.8V100h1000V65.3c0,0-51.5,19.4-106.2,25.7C839.5,97,814.1,95.2,790.5,93.1z"/></svg>
 </section>
 
-<!-- 2. #5 + the pain table: sound familiar? -->
-<section class="plain">
+<!-- 2. the problems, one box: pick one on the left, see it on the right (ads land on #id; _home_story.py) -->
+<!-- Problems, one box: pick one on the left, see it on the right (ads land on #id) -->
+<section class="ps-sec px-sec">
   <div class="wrap">
-    <div class="sec-head"><span class="kicker">Sound familiar?</span><h2>The everyday problems AI Project Hub solves on day one</h2></div>
-    <div class="pain-grid">
-      <div class="pain"><span>Shared brain</span><q>I explain my project to Claude again every time I open a new chat.</q><p>Claude already knows what you decided last week, in every Claude Code thread in that project's group.</p></div>
-      <div class="pain"><span>Groups</span><q>I have 60 chats and threads and can't find the one where we settled the pricing.</q><p>Every client or product gets its own home, and everything about it lives there.</p></div>
-      <div class="pain"><span>Bots</span><q>I'd automate this if I could write code, or had the time.</q><p>Describe the job in a sentence, test it once, and it runs on a schedule.</p></div>
-      <div class="pain"><span>One window</span><q>I've got the Claude app, two terminals, and a browser open, and I still lose track.</q><p>All your Claude Code threads and claude.ai chats in one list, and you can reply from there.</p></div>
-      <div class="pain"><span>Two devices</span><q>My work is on the office PC and I'm on my laptop at home.</q><p>Open the laptop and everything from your desktop is there, live.</p></div>
-      <div class="pain"><span>Sharing</span><q>I want to show my partner this thread, but we'd both need a business plan.</q><p>Share threads with anyone you invite. No Claude Team or Claude Enterprise plan needed.</p></div>
+    <div class="sec-head"><span class="kicker">Sound familiar?</span><h2>What Claude Code users tell us, and what AI Project Hub does about it</h2></div>
+    <div class="px" data-v="fix">
+      <div class="px-l" role="tablist" aria-label="Problems"><button type="button" class="px-i" data-x="forgets" role="tab"><span class="px-n">01</span><span class="px-t"><em>Claude forgets</em>&ldquo;I explain my project to Claude every single morning.&rdquo;</span></button><button type="button" class="px-i" data-x="compaction" role="tab"><span class="px-n">02</span><span class="px-t"><em>Compaction loses decisions</em>&ldquo;After compaction, Claude suggested the fix we already threw out.&rdquo;</span></button><button type="button" class="px-i" data-x="sessions" role="tab"><span class="px-n">03</span><span class="px-t"><em>Lost sessions</em>&ldquo;I have 400 sessions and can&#x27;t find the one from Tuesday.&rdquo;</span></button><button type="button" class="px-i" data-x="chats" role="tab"><span class="px-n">04</span><span class="px-t"><em>Chat and Code don&#x27;t talk</em>&ldquo;My claude.ai chat and my Claude Code session have no idea about each other.&rdquo;</span></button><button type="button" class="px-i" data-x="devices" role="tab"><span class="px-n">05</span><span class="px-t"><em>Stuck on one computer</em>&ldquo;My Claude sessions are on my desktop. On my laptop, I start from zero.&rdquo;</span></button><button type="button" class="px-i" data-x="bots" role="tab"><span class="px-n">06</span><span class="px-t"><em>Silent overnight runs</em>&ldquo;My scheduled run failed overnight and nothing told me.&rdquo;</span></button></div>
+      <div class="px-r"><div class="px-p" data-x="forgets" id="forgets" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;I explain my project to Claude every single morning.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Every new thread starts already knowing the project and what you decided.</h3><p>Each group (a client, a product) has a brain: what it is, what you decided, and what is going on now. AI Project Hub adds it to every Claude Code thread and bot run in the group, and keeps it current from your threads, chats, commits, and bot reports.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Claude Code · harbor-store · Monday</div><div class="b you a1">Pick up the checkout work from Friday.</div><div class="b cl a2">Happy to help. What is this project, which checkout do you mean, and what did you decide last time?</div><div class="note a3">Third time this week.</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#b45309">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row new a2"><b>Decided</b> Checkout ships before the spring menu (Nov 20)</div><div class="br-row"><b>Now</b> Payment step, then the loyalty form</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated today</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>harbor-store</b><small>18 threads · 2 bots</small></div><div class="f-kid src a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Spring menu plan</b><small>claude.ai · Nov 20</small><em class="src">Fed the brain</em></div><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>New thread</b><small>harbor-store · just now</small><em>Uses the brain</em><div class="k-reply a5">Payment step next: checkout ships before the spring menu.</div></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div><div class="px-p" data-x="compaction" id="compaction" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;After compaction, Claude suggested the fix we already threw out.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Decisions live in the brain, outside the thread, so condensing never loses them.</h3><p>When a thread gets long, AI Project Hub suggests condensing it before Claude Code does it on its own, and shows how much each message saves. What you decided stays in the group&#x27;s brain, so it is still there afterward.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Claude Code · payouts-api</div><div class="sysl a1">Context compacted</div><div class="b cl a2">To stop double payouts, let&#x27;s add a Redis lock around the transfer.</div><div class="b you a3">We tried that Tuesday. It deadlocked under load.</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#0f766e">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Ledger</b><small>1 project · 3 threads</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Payouts service for the Ledger app</div><div class="br-row new a2"><b>Decided</b> No Redis lock on payouts: it deadlocked under load (Nov 18). Use a row lock.</div><div class="br-row"><b>Now</b> Double-payout fix</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 3 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated Nov 18</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>payouts-api</b><small>3 threads · 1 bot</small></div><div class="f-kid src a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Load test results</b><small>payouts-api · Nov 18</small><em class="src">Fed the brain</em></div><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Fix double payouts</b><small>Condensed: 180K to 6K tokens</small><em>Uses the brain</em><div class="k-reply a5">Using a row lock, not Redis: it deadlocked on Nov 18.</div></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div><div class="px-p" data-x="sessions" id="sessions" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;I have 400 sessions and can&#x27;t find the one from Tuesday.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Every session from the Claude app and the terminal, by project, named and searchable.</h3><p>Threads from the Claude app and from the terminal are listed by project, newest first, with search. Rename, star, and archive them, put them in groups, and reply to any of them right there.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Terminal · claude --resume</div><div class="term a1">&gt; (no title) · 2 days ago</div><div class="term a2">  (no title) · 3 days ago</div><div class="term a3">  fix the thing · 4 days ago</div><div class="term a4">  (no title) · 5 days ago</div><div class="note a5">Which one was the invoice fix?</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#15803d">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Northwind Clinic</b><small>1 project · 214 threads</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Patient portal for Northwind Clinic</div><div class="br-row new a2"><b>Now</b> Invoice PDF export, in the thread &quot;Invoice PDF fix&quot; (Tue)</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 214 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated Tue</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>patient-portal</b><small>214 threads · 1 bot</small></div><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Invoice PDF fix</b><small>Starred · Tue</small><em>Uses the brain</em><div class="k-reply a5">Found by searching &quot;invoice&quot;.</div></div><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Invoice email wording</b><small>claude.ai · Mon</small></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div><div class="px-p" data-x="chats" id="chats" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;My claude.ai chat and my Claude Code session have no idea about each other.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Your claude.ai chats and Code threads share one brain for the project.</h3><p>Sign in to claude.ai once and your chats and Projects appear beside your code threads. Put them in a group, and what you settle in a chat reaches the brain your Claude Code threads use.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Claude Code · trailhead-app</div><div class="b you a1">Build the paywall screen.</div><div class="b cl a2">What price should it show? I don&#x27;t see pricing anywhere in the repo.</div><div class="note a3">You settled it yesterday, in a claude.ai chat.</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#1d4ed8">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Trailhead</b><small>1 project · 2 chats</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Trail map app for iPhone and Android</div><div class="br-row new a2"><b>Decided</b> $4.99 a month or $39 a year, from the claude.ai chat &quot;Pricing&quot; (Dec 1)</div><div class="br-row"><b>Now</b> Paywall screen</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 1 project, 2 chats, 26 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated Dec 1</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>claude.ai chat</div><b>Pricing</b><small>claude.ai · Dec 1</small><em class="src">Fed the brain</em></div><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>trailhead-app</b><small>26 threads</small></div><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Thread</div><b>Paywall screen</b><small>trailhead-app · new</small><em>Uses the brain</em><div class="k-reply a5">Building it at $4.99 a month or $39 a year.</div></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div><div class="px-p" data-x="devices" id="devices" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;My Claude sessions are on my desktop. On my laptop, I start from zero.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Link your laptop to your desktop and keep working in the same threads from anywhere.</h3><p>Sign in on your laptop and link it to your desktop with a six-digit number. Your projects, threads, groups, and bots are all there, and replies run on your desktop, so nothing is copied and nothing gets out of sync. What passes between them is encrypted end to end.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Claude Code · laptop · coffee shop</div><div class="term a1">&gt; claude --resume</div><div class="term a2">  No conversations found.</div><div class="note a3">The checkout thread is on your desktop at home.</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#b45309">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row new a2"><b>Now</b> Payment step: cards done, receipt email next</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated 6:40 PM</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid src a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Device</div><b>Office desktop</b><small>Primary device · online</small><em class="src">Fed the brain</em></div><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Device</div><b>Laptop</b><small>Linked · just now</small><em>Uses the brain</em><div class="k-reply a5">Same thread, same brain, from the coffee shop.</div></div><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>harbor-store</b><small>18 threads · 2 bots</small></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div><div class="px-p" data-x="bots" id="bots" role="tabpanel">
+        <div class="px-copy"><p class="px-q">&ldquo;My scheduled run failed overnight and nothing told me.&rdquo;</p><span class="px-lab">With AI Project Hub</span><h3>Bots run on a schedule, even with the app closed, and every result lands in your Inbox.</h3><p>Describe a job in a sentence: a code review, a secrets check, a weekly summary. Bots run on a schedule even with the app closed, only read unless you allow more, and stop at a token limit. Failures land in the Inbox too, and what they find reaches the brain.</p></div>
+        <div class="px-sw" role="group" aria-label="Before and after"><button type="button" class="px-b" data-v="pain">Without it</button><button type="button" class="px-b" data-v="fix">With AI Project Hub</button></div>
+        <div class="px-v">
+          <div class="px-pain"><div class="px-ph">Terminal · crontab -l</div><div class="term a1">0 2 * * * claude -p &quot;review today&#x27;s commits&quot;</div><div class="note a2">No output. No email. No idea.</div></div>
+          <div class="px-fix"><div class="flow" style="--g:#b45309">
+        <div class="f-group a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Group</div><b>Harbor Coffee</b><small>2 projects · 1 chat</small></div>
+        <div class="f-stem a1"></div>
+        <div class="f-brain a1"><div class="f-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8c1.5 1 1.5 3 0 4s-1.5 3 0 4M16 8c-1.5 1-1.5 3 0 4s1.5 3 0 4"/></svg>Brain</div><div class="br-row"><b>About</b> Online store and ordering app</div><div class="br-row new a2"><b>Now</b> Nightly review flagged 2 issues in checkout (Dec 2)</div>
+          <div class="br-foot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Shared with 2 projects, 2 bots, 41 threads</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Updated 2:05 AM</span></div></div>
+        <svg class="f-bus a3" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M150 0 C150 18 50 12 50 30 M150 0 V30 M150 0 C150 18 250 12 250 30" vector-effect="non-scaling-stroke"/></svg>
+        <div class="f-kids"><div class="f-kid hl a4"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bot</div><b>Nightly code review</b><small>2:04 AM · 2 findings</small><em>Uses the brain</em><div class="k-reply a5">Report in your Inbox.</div></div><div class="f-kid bad a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bot</div><b>Secrets watch</b><small>3:00 AM · stopped at its token limit</small><em class="bad">Failed</em></div><div class="f-kid  a3"><div class="k-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Project</div><b>harbor-store</b><small>18 threads · 2 bots</small></div></div>
+      </div></div>
+        </div>
+        <div class="px-foot"><a class="btn btn-blue" href="/account/signup/" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-dl-label>Download free</span></a><button type="button" class="px-next">Next problem<span aria-hidden="true">&rarr;</span></button></div>
+      </div></div>
     </div>
   </div>
 </section>
@@ -223,7 +656,7 @@
       <div><span class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg></span><p><b>claude.ai chats</b><span>Your chats and Projects next to your code threads.</span></p></div>
       <div><span class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l11-11-4-4L4 16z"/></svg></span><p><b>A better reply box</b><span>Paste pictures, mention files with @, and queue a message while Claude works.</span></p></div>
       <div><span class="ic c-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></span><p><b>Files Claude mentions</b><span>Click a file name to read it with an outline and search.</span></p></div>
-      <div><span class="ic c-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></svg></span><p><b>Claude usage at a glance</b><span>Your session and weekly limits on Today, with when each resets.</span></p></div>
+      <div><span class="ic c-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M5 17h7M8.5 13v4"/><rect x="16" y="9" width="6" height="11" rx="1.5"/></svg></span><p><b>Work from any computer</b><span>Link your laptop to your desktop and pick up any thread where you left it.</span></p></div>
       <div><span class="ic c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span><p><b>Teams</b><span>Share threads, projects, and groups with the people you invite.</span></p></div>
     </div>
   </div>
@@ -350,7 +783,53 @@
     <div><p>Regularly $39 a year. About $2.42 a month when you sign up by January 31, 2027. Not for you? Cancel within 30 days for a refund.</p><a class="btn btn-white" href="#pricing">Get Pro for $29/year</a></div>
   </div>
 </section>
-
+<script>
+(function () {
+  var hero = document.querySelector('.hx'); if (!hero) return;
+  var ids = [].map.call(hero.querySelectorAll('.pick'), function (b) { return b.dataset.p; }), id = ids[0];
+  var tick = hero.querySelector('.tick'), stage = hero.querySelector('.stage');
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function show(p) {
+    id = p;
+    hero.querySelectorAll('[data-p]').forEach(function (el) { if (el.dataset.p === id) restart(el, 'on'); else el.classList.remove('on'); });
+    restart(tick, 'run');
+  }
+  function next() { show(ids[(ids.indexOf(id) + 1) % ids.length]); }
+  hero.querySelectorAll('.pick').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.p); }); });
+  tick.addEventListener('animationend', function (ev) { if (ev.target === tick) next(); });
+  // Pause only while a mouse is over the story itself. Touch screens never pause (a tap leaves :hover stuck on).
+  var mouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (mouse) {
+    stage.addEventListener('mouseenter', function () { hero.classList.add('hold'); });
+    stage.addEventListener('mouseleave', function () { hero.classList.remove('hold'); });
+  }
+  // A safety net: if the timer ever stops without moving on (a missed event, a tab put to sleep), move on anyway.
+  setInterval(function () {
+    if (document.hidden || hero.classList.contains('hold') || !tick.getAnimations) return;
+    var a = tick.getAnimations()[0];
+    if (!a || a.playState === 'finished' || a.playState === 'idle') next();
+  }, 1000);
+  // ?p=<id> opens on one problem (one ad per problem).
+  var m = /[?#&]p=([a-z]+)/.exec(location.search + location.hash);
+  show(m && ids.indexOf(m[1]) >= 0 ? m[1] : ids[0]);
+})();
+(function () {
+  var box = document.querySelector('.px'); if (!box) return;
+  var items = [].slice.call(box.querySelectorAll('.px-i')), panels = [].slice.call(box.querySelectorAll('.px-p'));
+  function pick(id) {
+    items.forEach(function (b) { var on = b.dataset.x === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+      if (on && innerWidth <= 900) box.querySelector('.px-l').scrollLeft = b.offsetLeft - 16; });
+    panels.forEach(function (p) { p.classList.toggle('on', p.dataset.x === id); });
+  }
+  items.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.x); }); });
+  box.querySelectorAll('.px-b').forEach(function (b) { b.addEventListener('click', function () { box.dataset.v = b.dataset.v; }); });
+  box.querySelectorAll('.px-next').forEach(function (b) { b.addEventListener('click', function () {
+    var i = items.findIndex(function (x) { return x.classList.contains('on'); }); pick(items[(i + 1) % items.length].dataset.x); box.dataset.v = 'fix';
+  }); });
+  var h = location.hash.slice(1);
+  pick(items.some(function (b) { return b.dataset.x === h; }) ? h : items[0].dataset.x);
+})();
+</script>
 
 <footer>
   <img class="wash" src="/assets/brand/logo-mark.svg" alt="" style="left:-200px;top:-120px" />
